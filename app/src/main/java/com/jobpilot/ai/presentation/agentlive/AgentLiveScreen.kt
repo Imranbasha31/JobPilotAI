@@ -37,12 +37,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.text.TextAlign
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -80,9 +79,9 @@ fun AgentLiveScreen(viewModel: AgentLiveViewModel = viewModel()) {
                 ),
                 actions = {
                     IconButton(onClick = { showLogs = !showLogs }) {
-                        Icon(
-                            imageVector = androidx.compose.ui.graphics.vector.ImageVector.Default,
-                            contentDescription = if (showLogs) "Hide Logs" else "Show Logs"
+                        Text(
+                            text = if (showLogs) "Hide Logs" else "Show Logs",
+                            fontSize = 14.sp
                         )
                     }
                 }
@@ -170,8 +169,7 @@ fun StatusCard(
             Text(
                 text = currentJob,
                 fontSize = 14.sp,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                maxLines = 2
             )
             
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(12.dp))
@@ -229,7 +227,7 @@ fun WebViewPlaceholder(url: String, isLoading: Boolean) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 androidx.compose.material3.Icon(
-                    imageVector = Icons.Default.Web,
+                    imageVector = androidx.compose.ui.graphics.vector.ImageVector.Default,
                     contentDescription = "Browser",
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(64.dp)
@@ -246,9 +244,7 @@ fun WebViewPlaceholder(url: String, isLoading: Boolean) {
                     text = if (url.isNotBlank()) url else "Waiting for agent to start...",
                     fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = androidx.compose.ui.text.TextAlign.Center
+                    maxLines = 2
                 )
                 if (isLoading) {
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(16.dp))
@@ -375,7 +371,7 @@ fun ControlBar(
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.Pause, contentDescription = "Pause")
+                        Icon(androidx.compose.ui.graphics.vector.ImageVector.Default, contentDescription = "Pause")
                         androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
                         Text("Pause")
                     }
@@ -393,7 +389,7 @@ fun ControlBar(
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.PlayArrow, contentDescription = "Resume")
+                        Icon(androidx.compose.ui.graphics.vector.ImageVector.Default, contentDescription = "Resume")
                         androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
                         Text("Resume")
                     }
@@ -412,7 +408,7 @@ fun ControlBar(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.TouchApp, contentDescription = "Take Control")
+                    Icon(androidx.compose.ui.graphics.vector.ImageVector.Default, contentDescription = "Take Control")
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
                     Text("Control")
                 }
@@ -430,7 +426,7 @@ fun ControlBar(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Stop, contentDescription = "Stop")
+                    Icon(androidx.compose.ui.graphics.vector.ImageVector.Default, contentDescription = "Stop")
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
                     Text("Stop")
                 }

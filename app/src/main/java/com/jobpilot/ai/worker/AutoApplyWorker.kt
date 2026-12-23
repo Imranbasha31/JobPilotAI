@@ -12,6 +12,8 @@ import com.jobpilot.ai.domain.usecase.AgentUseCases
 import com.jobpilot.ai.domain.usecase.JobUseCases
 import com.jobpilot.ai.domain.usecase.ProfileUseCases
 import dagger.hilt.android.AndroidEntryPoint
+import dagger.hilt.android.worker.HiltWorkerFactory
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
@@ -24,20 +26,19 @@ import java.util.concurrent.TimeUnit
  * 
  * Runs every 4 hours during daytime (configurable)
  */
-@AndroidEntryPoint
-class AutoApplyWorker(
+class AutoApplyWorker @Inject constructor(
     context: Context,
-    params: WorkerParameters
+    params: WorkerParameters,
+    private val jobUseCases: JobUseCases,
+    private val profileUseCases: ProfileUseCases,
+    private val agentUseCases: AgentUseCases
 ) : CoroutineWorker(context, params) {
 
-    private val jobUseCases: JobUseCases by lazy { 
-        com.jobpilot.ai.JobPilotApplication.getAppComponent().jobUseCases() 
+    companion object {
+        fun createFactory(): HiltWorkerFactory = HiltWorkerFactory()
     }
-    private val profileUseCases: ProfileUseCases by lazy { 
-        com.jobpilot.ai.JobPilotApplication.getAppComponent().profileUseCases() 
-    }
-    private val agentUseCases: AgentUseCases by lazy { 
-        com.jobpilot.ai.JobPilotApplication.getAppComponent().agentUseCases() 
+
+    // Remove lazy initialization since we use @Inject
     }
 
     override suspend fun doWork(): Result {

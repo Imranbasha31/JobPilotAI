@@ -2,8 +2,11 @@ package com.jobpilot.ai.data.local.entity
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import androidx.room.TypeConverters
+import com.jobpilot.ai.data.local.converter.Converters
 
 @Entity(tableName = "profile")
+@TypeConverters(Converters::class)
 data class ProfileEntity(
     @PrimaryKey val id: Int = 1,
     val fullName: String = "Imran Basha",

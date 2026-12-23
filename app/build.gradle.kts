@@ -6,6 +6,11 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization") version "1.9.22"
 }
 
+kapt {
+    correctErrorTypes = true
+    mapDiagnosticLocations = false
+}
+
 android {
     namespace = "com.jobpilot.ai"
     compileSdk = 34

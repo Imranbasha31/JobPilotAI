@@ -134,7 +134,8 @@ fun BottomNavigationBar(navController: androidx.navigation.NavController, curren
                 selected = selected,
                 onClick = {
                     navController.navigate(item.route) {
-                        popUpTo(navController.graph.startDestination.id) {
+                        popUpTo("chat") {
+                            inclusive = false
                         }
                         launchSingleTop = true
                         restoreState = true

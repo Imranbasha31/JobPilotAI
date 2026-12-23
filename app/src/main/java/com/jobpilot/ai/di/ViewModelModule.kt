@@ -36,7 +36,7 @@ object ViewModelModule {
         getProfileUseCase: GetProfileUseCase
     ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
-        override fun <T : androidx.lifecycle.ViewModel?> create(modelClass: Class<T>): T {
+        override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
             if (modelClass == ChatViewModel::class.java) {
                 return ChatViewModel(startAutoApplyUseCase, getProfileUseCase) as T
             }
@@ -52,7 +52,7 @@ object ViewModelModule {
         logAgentActionUseCase: LogAgentActionUseCase
     ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
-        override fun <T : androidx.lifecycle.ViewModel?> create(modelClass: Class<T>): T {
+        override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
             if (modelClass == AgentLiveViewModel::class.java) {
                 return AgentLiveViewModel(startAutoApplyUseCase, getAgentLogsUseCase, logAgentActionUseCase) as T
             }
@@ -70,7 +70,7 @@ object ViewModelModule {
         scoreJobMatchUseCase: ScoreJobMatchUseCase
     ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
-        override fun <T : androidx.lifecycle.ViewModel?> create(modelClass: Class<T>): T {
+        override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
             if (modelClass == JobsViewModel::class.java) {
                 return JobsViewModel(
                     searchJobsUseCase,
@@ -92,7 +92,7 @@ object ViewModelModule {
         getApplicationStatsUseCase: GetApplicationStatsUseCase
     ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
-        override fun <T : androidx.lifecycle.ViewModel?> create(modelClass: Class<T>): T {
+        override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
             if (modelClass == TrackerViewModel::class.java) {
                 return TrackerViewModel(
                     getApplicationsUseCase,
@@ -112,7 +112,7 @@ object ViewModelModule {
         uploadResumeUseCase: UploadResumeUseCase
     ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
-        override fun <T : androidx.lifecycle.ViewModel?> create(modelClass: Class<T>): T {
+        override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
             if (modelClass == ProfileViewModel::class.java) {
                 return ProfileViewModel(
                     getProfileUseCase,

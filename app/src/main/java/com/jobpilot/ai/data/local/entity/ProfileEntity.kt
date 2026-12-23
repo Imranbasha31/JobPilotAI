@@ -58,7 +58,6 @@ data class ProfileEntity(
     val updatedAt: Long = System.currentTimeMillis()
 )
 
-@Serializable
 data class ProjectEntity(
     val name: String = "",
     val description: String = "",
@@ -66,7 +65,6 @@ data class ProjectEntity(
     val link: String = ""
 )
 
-@Serializable
 data class AgentSettingsEntity(
     val dailyLimit: Int = 30,
     val maxPerSite: Int = 10,

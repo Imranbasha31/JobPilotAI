@@ -11,9 +11,8 @@ import com.jobpilot.ai.presentation.chat.ChatScreen
 import com.jobpilot.ai.presentation.jobs.JobsScreen
 import com.jobpilot.ai.presentation.profile.ProfileScreen
 import com.jobpilot.ai.presentation.tracker.TrackerScreen
-import javax.inject.Inject
 
-class NavGraphViewModel @Inject constructor() : ViewModel()
+class NavGraphViewModel : ViewModel()
 
 enum class AppScreen(val route: String, val label: String, val icon: Int) {
     CHAT("chat", "Chat", 0),

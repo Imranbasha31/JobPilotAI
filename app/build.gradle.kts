@@ -55,7 +55,7 @@ dependencies {
     // Core Android
     val coreKtx = "1.12.0"
     val lifecycleVersion = "2.7.0"
-    val roomVersion = "2.6.2"
+    val roomVersion = "2.6.1"
     val hiltVersion = "2.50"
     val composeBom = "2024.02.00"
     val retrofitVersion = "2.11.0"

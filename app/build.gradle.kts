@@ -65,7 +65,6 @@ dependencies {
     val workManagerVersion = "2.9.0"
     val navigationVersion = "2.7.7"
     val materialVersion = "1.12.0"
-    val material3Version = "1.3.0"
     val coroutinesVersion = "1.7.3"
     val flowVersion = "1.0.0"
 
@@ -110,8 +109,8 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material3:material3-window-size-class")
-    // Material Components for View-based themes
-    implementation("com.google.android.material:material:$material3Version")
+    // Material Components for View-based themes (Material 3)
+    implementation("com.google.android.material:material:$materialVersion")
     implementation("androidx.compose.runtime:runtime")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.animation:animation")

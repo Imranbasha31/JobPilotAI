@@ -3,7 +3,6 @@ package com.jobpilot.ai
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.viewModels
 import androidx.compose.material3.BottomNavigation
 import androidx.compose.material3.BottomNavigationItem
 import androidx.compose.material3.Icon
@@ -38,11 +37,11 @@ import kotlinx.coroutines.launch
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    private val chatViewModel: com.jobpilot.ai.presentation.chat.ChatViewModel by viewModels()
-    private val agentLiveViewModel: com.jobpilot.ai.presentation.agentlive.AgentLiveViewModel by viewModels()
-    private val jobsViewModel: com.jobpilot.ai.presentation.jobs.JobsViewModel by viewModels()
-    private val trackerViewModel: com.jobpilot.ai.presentation.tracker.TrackerViewModel by viewModels()
-    private val profileViewModel: com.jobpilot.ai.presentation.profile.ProfileViewModel by viewModels()
+    private val chatViewModel: com.jobpilot.ai.presentation.chat.ChatViewModel by hiltViewModel()
+    private val agentLiveViewModel: com.jobpilot.ai.presentation.agentlive.AgentLiveViewModel by hiltViewModel()
+    private val jobsViewModel: com.jobpilot.ai.presentation.jobs.JobsViewModel by hiltViewModel()
+    private val trackerViewModel: com.jobpilot.ai.presentation.tracker.TrackerViewModel by hiltViewModel()
+    private val profileViewModel: com.jobpilot.ai.presentation.profile.ProfileViewModel by hiltViewModel()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,7 +53,7 @@ class MainActivity : ComponentActivity() {
                 ) {
                     val navController = rememberNavController()
                     val currentRoute by remember { mutableStateOf("chat") }
-                    
+
                     NavHost(navController, startDestination = "chat") {
                         composable("chat") {
                             ChatScreen(
@@ -75,7 +74,7 @@ class MainActivity : ComponentActivity() {
                             ProfileScreen(viewModel = profileViewModel)
                         }
                     }
-                    
+
                     BottomNavigationBar(navController, currentRoute)
                 }
             }
@@ -86,11 +85,11 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun BottomNavigationBar(navController: androidx.navigation.NavController, currentRoute: String) {
     val items = listOf(
-        NavigationItem("chat", "Chat", androidx.compose.material3.icons.filed.Chat),
-        NavigationItem("agent_live", "Agent", androidx.compose.material3.icons.filed.SmartToy),
-        NavigationItem("jobs", "Jobs", androidx.compose.material3.icons.filed.Work),
-        NavigationItem("tracker", "Tracker", androidx.compose.material3.icons.filed.TrackChanges),
-        NavigationItem("profile", "Profile", androidx.compose.material3.icons.filed.Person)
+        NavigationItem("chat", "Chat", androidx.compose.material3.icons.filled.Chat),
+        NavigationItem("agent_live", "Agent", androidx.compose.material3.icons.filled.SmartToy),
+        NavigationItem("jobs", "Jobs", androidx.compose.material3.icons.filled.Work),
+        NavigationItem("tracker", "Tracker", androidx.compose.material3.icons.filled.TrackChanges),
+        NavigationItem("profile", "Profile", androidx.compose.material3.icons.filled.Person)
     )
 
     androidx.compose.material3.BottomNavigation(
@@ -104,7 +103,7 @@ fun BottomNavigationBar(navController: androidx.navigation.NavController, curren
                 icon = { Icon(item.icon, contentDescription = item.label) },
                 label = { Text(item.label, fontSize = 12.sp) },
                 selected = selected,
-                onClick = { 
+                onClick = {
                     navController.navigate(item.route) {
                         popUpTo(navController.graph.findStartDestination().id) {
                             saveState = true

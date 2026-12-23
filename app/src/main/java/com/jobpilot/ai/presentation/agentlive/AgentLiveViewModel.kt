@@ -2,6 +2,7 @@ package com.jobpilot.ai.presentation.agentlive
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.hilt.lifecycle.ViewModel as HiltViewModel
 import com.jobpilot.ai.domain.model.AgentLog
 import com.jobpilot.ai.domain.model.AutoApplyConfig
 import com.jobpilot.ai.domain.model.Job
@@ -13,9 +14,8 @@ import com.jobpilot.ai.service.AgentWebViewManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@Inject
+@HiltViewModel
 class AgentLiveViewModel(
     private val startAutoApplyUseCase: StartAutoApplyUseCase,
     private val getAgentLogsUseCase: GetAgentLogsUseCase,
@@ -54,14 +54,14 @@ class AgentLiveViewModel(
                 _currentJob.value = jobName
                 _status.value = "Applying to $jobName ($current/$total)"
             },
-            onLog = { sessionId, action, details, status ->
+            onLog = { sessionId, action, details ->
                 val log = AgentLog(
                     id = System.currentTimeMillis(),
                     sessionId = sessionId,
                     timestamp = System.currentTimeMillis(),
                     action = action,
                     details = details,
-                    status = status,
+                    status = "INFO",
                     jobId = "",
                     url = _currentUrl.value
                 )

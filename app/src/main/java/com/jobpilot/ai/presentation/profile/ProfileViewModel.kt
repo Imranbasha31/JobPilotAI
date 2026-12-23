@@ -3,6 +3,7 @@ package com.jobpilot.ai.presentation.profile
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.hilt.lifecycle.ViewModel as HiltViewModel
 import com.jobpilot.ai.domain.model.Profile
 import com.jobpilot.ai.domain.model.AgentSettings
 import com.jobpilot.ai.domain.model.Project
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+@HiltViewModel
 class ProfileViewModel(
     private val getProfileUseCase: GetProfileUseCase,
     private val updateProfileUseCase: UpdateProfileUseCase,

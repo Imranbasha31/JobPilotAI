@@ -1,11 +1,24 @@
 package com.jobpilot.ai.di
 
 import androidx.lifecycle.ViewModelProvider
-import com.jobpilot.ai.presentation.chat.ChatViewModel
+import com.jobpilot.ai.domain.usecase.ApplyToJobUseCase
+import com.jobpilot.ai.domain.usecase.GetApplicationStatsUseCase
+import com.jobpilot.ai.domain.usecase.GetApplicationsUseCase
+import com.jobpilot.ai.domain.usecase.GetJobsUseCase
+import com.jobpilot.ai.domain.usecase.GetProfileUseCase
+import com.jobpilot.ai.domain.usecase.ScoreJobMatchUseCase
+import com.jobpilot.ai.domain.usecase.SearchJobsUseCase
+import com.jobpilot.ai.domain.usecase.SaveJobUseCase
+import com.jobpilot.ai.domain.usecase.StartAutoApplyUseCase
+import com.jobpilot.ai.domain.usecase.UpdateApplicationStatusUseCase
+import com.jobpilot.ai.domain.usecase.UploadResumeUseCase
+import com.jobpilot.ai.domain.usecase.GetAgentLogsUseCase
+import com.jobpilot.ai.domain.usecase.LogAgentActionUseCase
 import com.jobpilot.ai.presentation.agentlive.AgentLiveViewModel
+import com.jobpilot.ai.presentation.chat.ChatViewModel
 import com.jobpilot.ai.presentation.jobs.JobsViewModel
-import com.jobpilot.ai.presentation.tracker.TrackerViewModel
 import com.jobpilot.ai.presentation.profile.ProfileViewModel
+import com.jobpilot.ai.presentation.tracker.TrackerViewModel
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -95,7 +108,7 @@ object ViewModelModule {
     @Singleton
     fun provideProfileViewModelFactory(
         getProfileUseCase: GetProfileUseCase,
-        updateProfileUseCase: UpdateProfileUseCase,
+        updateProfileUseCase: com.jobpilot.ai.domain.usecase.UpdateProfileUseCase,
         uploadResumeUseCase: UploadResumeUseCase
     ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")

@@ -2,6 +2,7 @@ package com.jobpilot.ai.presentation.jobs
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.hilt.lifecycle.ViewModel as HiltViewModel
 import com.jobpilot.ai.domain.model.Job
 import com.jobpilot.ai.domain.usecase.ApplyToJobUseCase
 import com.jobpilot.ai.domain.usecase.GetJobsUseCase
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+@HiltViewModel
 class JobsViewModel(
     private val searchJobsUseCase: SearchJobsUseCase,
     private val getJobsUseCase: GetJobsUseCase,

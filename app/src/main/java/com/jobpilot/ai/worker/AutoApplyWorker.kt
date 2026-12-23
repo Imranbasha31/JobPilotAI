@@ -8,11 +8,13 @@ import androidx.work.NetworkType
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
-import com.jobpilot.ai.domain.usecase.AgentUseCases
-import com.jobpilot.ai.domain.usecase.JobUseCases
-import com.jobpilot.ai.domain.usecase.ProfileUseCases
+import com.jobpilot.ai.domain.model.AutoApplyConfig
+import com.jobpilot.ai.domain.usecase.GetJobsUseCase
+import com.jobpilot.ai.domain.usecase.GetProfileUseCase
+import com.jobpilot.ai.domain.usecase.StartAutoApplyUseCase
 import dagger.hilt.android.worker.HiltWorkerFactory
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
@@ -21,35 +23,34 @@ import java.util.concurrent.TimeUnit
  * WorkManager worker for periodic auto-apply with constraints:
  * - Battery > 20% (not charging required, but not low battery)
  * - WiFi connected (unmetered network)
- * - Device idle (optional)
- * 
+ *
  * Runs every 4 hours during daytime (configurable)
  */
 class AutoApplyWorker @Inject constructor(
     context: Context,
     params: WorkerParameters,
-    private val jobUseCases: JobUseCases,
-    private val profileUseCases: ProfileUseCases,
-    private val agentUseCases: AgentUseCases
+    private val jobsUseCase: GetJobsUseCase,
+    private val profileUseCases: GetProfileUseCase,
+    private val startAutoApplyUseCase: StartAutoApplyUseCase
 ) : CoroutineWorker(context, params) {
 
     companion object {
         fun createFactory(): HiltWorkerFactory = HiltWorkerFactory()
         private const val WORK_NAME = "auto_apply_work"
         private const val INTERVAL_HOURS = 4L
-        
+
         fun schedule(context: Context) {
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.UNMETERED) // WiFi only
                 .setRequiresBatteryNotLow(true) // Battery > 20%
                 .setRequiresDeviceIdle(false) // Don't require idle
                 .build()
-            
+
             val request = PeriodicWorkRequest.Builder(AutoApplyWorker::class.java, INTERVAL_HOURS, TimeUnit.HOURS)
                 .setConstraints(constraints)
                 .addTag("jobpilot_auto_apply")
                 .build()
-            
+
             WorkManager.getInstance(context)
                 .enqueueUniquePeriodicWork(
                     WORK_NAME,
@@ -57,11 +58,11 @@ class AutoApplyWorker @Inject constructor(
                     request
                 )
         }
-        
+
         fun cancel(context: Context) {
             WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
         }
-        
+
         fun isScheduled(context: Context): Boolean {
             return WorkManager.getInstance(context)
                 .getWorkInfosByTagLiveData("jobpilot_auto_apply")
@@ -73,34 +74,30 @@ class AutoApplyWorker @Inject constructor(
         return try {
             withContext(Dispatchers.IO) {
                 // Get profile and check if auto-apply is enabled
-                val profile = profileUseCases.getProfile()
+                val profile = profileUseCases.getOnce() ?: return@withContext Result.success()
                 if (!profile.agentSettings.autoMode) {
                     return@withContext Result.success()
                 }
-                
+
                 // Check if we should run (daytime hours, etc.)
                 if (!shouldRunNow(profile)) {
                     return@withContext Result.success()
                 }
-                
+
                 // Search for jobs
-                val jobs = jobUseCases.searchJobs(
-                    query = profile.targetRole,
-                    location = profile.preferredLocation,
-                    pageSize = 50
-                )
-                
+                val jobs = jobsUseCase.searchJobs(profile.targetRole)
+
                 // Filter by match score
-                val eligibleJobs = jobs.filter { 
-                    it.matchScore >= profile.agentSettings.minMatchScore 
+                val eligibleJobs = jobs.filter {
+                    it.matchScore >= profile.agentSettings.minMatchScore
                 }.take(profile.agentSettings.dailyLimit)
-                
+
                 if (eligibleJobs.isEmpty()) {
                     return@withContext Result.success()
                 }
-                
-                // Start auto-apply (this will run in background service)
-                val config = com.jobpilot.ai.domain.model.AutoApplyConfig(
+
+                // Start auto-apply via use case
+                val config = AutoApplyConfig(
                     maxApplications = profile.agentSettings.dailyLimit,
                     keywords = profile.targetRole.split(" "),
                     locations = listOf(profile.preferredLocation),
@@ -108,20 +105,32 @@ class AutoApplyWorker @Inject constructor(
                     enabledSources = profile.agentSettings.enabledSites,
                     autoMode = true
                 )
-                
-                agentUseCases.startAutoApply(config)
-                
+
+                startAutoApplyUseCase(
+                    config = config,
+                    scope = CoroutineScope(Dispatchers.IO),
+                    onProgress = { current, total, jobName ->
+                        // Progress callback - could log to database
+                    },
+                    onLog = { sessionId, action, details ->
+                        // Log callback
+                    },
+                    onComplete = { appliedCount, failedCount ->
+                        // Completion callback
+                    }
+                )
+
                 Result.success()
             }
         } catch (e: Exception) {
             Result.retry()
         }
     }
-    
+
     private fun shouldRunNow(profile: com.jobpilot.ai.domain.model.Profile): Boolean {
         val calendar = java.util.Calendar.getInstance()
         val hour = calendar.get(java.util.Calendar.HOUR_OF_DAY)
-        
+
         // Run between 9 AM and 8 PM
         return hour >= 9 && hour <= 20
     }

@@ -15,11 +15,12 @@ import java.io.File
 import java.io.FileOutputStream
 import javax.inject.Inject
 import javax.inject.Singleton
+import dagger.hilt.android.qualifiers.ApplicationContext
 
 @Singleton
 class ProfileRepositoryImpl @Inject constructor(
     private val profileDao: ProfileDao,
-    private val context: Context
+    @ApplicationContext private val context: Context
 ) : ProfileRepository {
 
     override fun getProfile(): Flow<Profile?> = profileDao.getProfileFlow().map { entity ->

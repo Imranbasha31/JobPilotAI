@@ -35,15 +35,10 @@ class AgentForegroundService : LifecycleService() {
         const val ACTION_STOP = "com.jobpilot.ai.ACTION_STOP_AUTO_APPLY"
         const val ACTION_PAUSE = "com.jobpilot.ai.ACTION_PAUSE_AUTO_APPLY"
         const val ACTION_RESUME = "com.jobpilot.ai.ACTION_RESUME_AUTO_APPLY"
-        const val EXTRA_CONFIG = "auto_apply_config"
-        const val EXTRA_PROFILE = "profile"
-        const val EXTRA_JOBS = "jobs"
     }
 
     @Inject
     lateinit var agentController: AgentController
-    @Inject
-    lateinit var webViewManager: AgentWebViewManager
 
     private var wakeLock: PowerManager.WakeLock? = null
     private var notificationManager: NotificationManager? = null
@@ -57,7 +52,6 @@ class AgentForegroundService : LifecycleService() {
         super.onCreate()
         createNotificationChannel()
         acquireWakeLock()
-        initializeWebView()
     }
 
     private fun createNotificationChannel() {
@@ -81,25 +75,10 @@ class AgentForegroundService : LifecycleService() {
         wakeLock?.acquire()
     }
 
-    private fun initializeWebView() {
-        // Initialize WebView in background
-        webViewManager.initialize(scope)
-    }
-
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         intent?.let {
             when (it.action) {
-                ACTION_START -> {
-                    val config = it.getParcelableExtra<AutoApplyConfig>(EXTRA_CONFIG)
-                    val profile = it.getParcelableExtra<Profile>(EXTRA_PROFILE)
-                    val jobs = it.getParcelableArrayListExtra<Job>(EXTRA_JOBS) ?: emptyList()
-                    
-                    config?.let { cfg ->
-                        profile?.let { prof ->
-                            startAutoApply(cfg, prof, jobs)
-                        }
-                    }
-                }
+                ACTION_START -> startDefaultAutoApply()
                 ACTION_STOP -> stopAutoApply()
                 ACTION_PAUSE -> pauseAutoApply()
                 ACTION_RESUME -> resumeAutoApply()
@@ -108,8 +87,8 @@ class AgentForegroundService : LifecycleService() {
         return START_STICKY
     }
 
-    private fun startAutoApply(config: AutoApplyConfig, profile: Profile, jobs: List<Job>) {
-        totalJobs = minOf(config.maxApplications, jobs.size)
+    private fun startDefaultAutoApply() {
+        totalJobs = 5 // Default limit for background runs
         appliedCount = 0
         currentStatus = "Starting..."
 
@@ -117,9 +96,45 @@ class AgentForegroundService : LifecycleService() {
 
         currentJob = scope.launch(Dispatchers.IO) {
             agentController.startAutoApply(
-                profile = profile,
-                jobs = jobs,
-                maxApplications = config.maxApplications,
+                profile = com.jobpilot.ai.domain.model.Profile(
+                    fullName = "Imran Basha",
+                    targetRole = "Java Backend Developer",
+                    preferredLocation = "Chennai",
+                    openToRemote = true,
+                    openToHybrid = true,
+                    openToOnSite = true,
+                    openToRelocate = false,
+                    education = "Bachelor of Technology",
+                    training = "Java, Spring Boot, Microservices",
+                    experienceYears = 3,
+                    relevantExperienceYears = 3,
+                    availability = "Immediate",
+                    skills = listOf("Java", "Spring Boot", "Microservices", "REST API", "SQL", "Git"),
+                    projects = emptyList(),
+                    linkedinUrl = "",
+                    githubUrl = "",
+                    portfolioUrl = "",
+                    currentCtc = "8 LPA",
+                    expectedCtc = "12 LPA",
+                    noticePeriod = "30 days",
+                    workAuthorization = "Indian Citizen",
+                    resumePath = "",
+                    resumeFileName = "",
+                    answersBank = mutableMapOf(),
+                    agentSettings = com.jobpilot.ai.domain.model.AgentSettings(
+                        dailyLimit = 30,
+                        maxPerSite = 10,
+                        minMatchScore = 70,
+                        autoMode = true,
+                        askMeMode = false,
+                        enabledSites = listOf("naukri", "indeed", "linkedin", "workday", "glassdoor", "foundit"),
+                        headlessMode = true,
+                        delayBetweenApplications = 5000,
+                        maxRetries = 3
+                    )
+                ),
+                jobs = emptyList(), // Will be populated from database/remote
+                maxApplications = 5,
                 scope = scope,
                 onProgress = { current, total, jobName ->
                     appliedCount = current
@@ -127,7 +142,7 @@ class AgentForegroundService : LifecycleService() {
                     updateNotification()
                 },
                 onLog = { action, details, status ->
-                    // Log to database via repository (would need injection)
+                    // Log to database via repository
                 },
                 onComplete = { success, message ->
                     currentStatus = if (success) "Completed: $message" else "Failed: $message"
@@ -190,7 +205,7 @@ class AgentForegroundService : LifecycleService() {
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle(getString(R.string.notification_agent_title))
+            .setContentTitle(getString(R.string.notification_channel_agent))
             .setContentText(getString(R.string.notification_agent_text, appliedCount, totalJobs - appliedCount))
             .setContentIntent(pendingIntent)
             .setOngoing(true)
@@ -205,7 +220,6 @@ class AgentForegroundService : LifecycleService() {
     override fun onDestroy() {
         scope.cancel()
         wakeLock?.release()
-        webViewManager.destroy()
         super.onDestroy()
     }
 

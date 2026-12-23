@@ -47,7 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.jobpilot.ai.R
-import com.jobpilot.ai.domain.model.P Profile
+import com.jobpilot.ai.domain.model.Profile
 import com.jobpilot.ai.domain.model.AgentSettings
 import com.jobpilot.ai.domain.model.Project
 import kotlinx.coroutines.launch

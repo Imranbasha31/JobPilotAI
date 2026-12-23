@@ -25,7 +25,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.jobpilot.ai.domain.model.P Profile
+import com.jobpilot.ai.domain.model.Profile
 import com.jobpilot.ai.presentation.agentlive.AgentLiveScreen
 import com.jobpilot.ai.presentation.chat.ChatScreen
 import com.jobpilot.ai.presentation.jobs.JobsScreen

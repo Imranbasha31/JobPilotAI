@@ -32,7 +32,10 @@ import androidx.compose.material3.icons.Icons
 import androidx.compose.material3.icons.filled.FilterList
 import androidx.compose.material3.icons.filled.Search
 import androidx.compose.material3.icons.filled.Bookmark
+import androidx.compose.material3.icons.filled.BookmarkBorder
 import androidx.compose.material3.icons.filled.Send
+import androidx.compose.material3.icons.filled.LocationOn
+import androidx.compose.material3.icons.filled.Business
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,10 +44,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.platform.LocalContext
 import com.jobpilot.ai.R
 import com.jobpilot.ai.domain.model.Job
 import coil.compose.AsyncImage

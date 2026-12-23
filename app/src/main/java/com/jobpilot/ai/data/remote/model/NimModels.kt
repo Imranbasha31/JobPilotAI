@@ -1,6 +1,7 @@
 package com.jobpilot.ai.data.remote.model
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerialName
 
 @Serializable
 data class NimChatRequest(
@@ -21,7 +22,7 @@ data class NimMessage(
 @Serializable
 data class NimChatResponse(
     val id: String = "",
-    val object: String = "",
+    @SerialName("object") val objectType: String = "",
     val created: Long = 0,
     val model: String = "",
     val choices: List<NimChoice> = emptyList(),
@@ -51,6 +52,6 @@ data class NimModelsResponse(
 @Serializable
 data class NimModel(
     val id: String = "",
-    val object: String = "",
+    @SerialName("object") val objectType: String = "",
     val owned_by: String = ""
 )

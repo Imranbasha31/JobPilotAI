@@ -3,7 +3,7 @@ package com.jobpilot.ai.presentation.profile
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.jobpilot.ai.domain.model.P Profile
+import com.jobpilot.ai.domain.model.Profile
 import com.jobpilot.ai.domain.model.AgentSettings
 import com.jobpilot.ai.domain.model.Project
 import com.jobpilot.ai.domain.usecase.GetProfileUseCase

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="400dp"
+    android:layout_height="600dp"
+    android:background="@color/webview_bg"
+    android:elevation="8dp"
+    android:clipToOutline="true"
+    android:outlineProvider="background">
+
+    <WebView
+        android:id="@+id/pip_webview"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:orientation="horizontal"
+        android:gravity="end"
+        android:padding="8dp">
+
+        <ImageButton
+            android:id="@+id/pip_expand_button"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/pip_button_bg"
+            android:src="@android:drawable/ic_menu_fullscreen"
+            android:contentDescription="Expand" />
+
+        <ImageButton
+            android:id="@+id/pip_close_button"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="@drawable/pip_button_bg"
+            android:src="@android:drawable/ic_menu_close_clear_cancel"
+            android:contentDescription="Close" />
+    </LinearLayout>
+</FrameLayout>

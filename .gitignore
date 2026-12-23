@@ -1,0 +1,67 @@
+# Gradle
+.gradle/
+build/
+*/build/
+*/build/
+!src/main/**/build/
+!src/androidTest/**/build/
+!src/test/**/build/
+
+# Local configuration
+local.properties
+*.keystore
+keystore/
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Android
+*.apk
+*.ap_
+*.aab
+output.json
+output.apk
+output.aab
+
+# Kotlin
+*.kt.bin
+
+# Backup
+*.bak
+*.backup
+
+# Logs
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv
+venv/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# Docker
+.docker/
+
+# Test reports
+test-results/
+coverage/
+
+# Misc
+*.orig
+*.patch
+*.rej

@@ -13,7 +13,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.Icons
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -120,11 +119,11 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun BottomNavigationBar(navController: androidx.navigation.NavController, currentRoute: String) {
     val items = listOf(
-        NavigationItem("chat", "Chat", Icons.Default.Chat),
-        NavigationItem("agent_live", "Agent", Icons.Default.SmartToy),
-        NavigationItem("jobs", "Jobs", Icons.Default.Work),
-        NavigationItem("tracker", "Tracker", Icons.Default.BarChart),
-        NavigationItem("profile", "Profile", Icons.Default.Person)
+        NavigationItem("chat", "Chat"),
+        NavigationItem("agent_live", "Agent"),
+        NavigationItem("jobs", "Jobs"),
+        NavigationItem("tracker", "Tracker"),
+        NavigationItem("profile", "Profile")
     )
 
     Row(
@@ -140,14 +139,9 @@ fun BottomNavigationBar(navController: androidx.navigation.NavController, curren
                     .clickable { navController.navigate(item.route) { popUpTo("chat") { inclusive = false }; launchSingleTop = true; restoreState = true } },
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Icon(
-                    imageVector = item.icon,
-                    contentDescription = item.label,
-                    tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                )
                 Text(
                     text = item.label,
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -157,6 +151,5 @@ fun BottomNavigationBar(navController: androidx.navigation.NavController, curren
 
 data class NavigationItem(
     val route: String,
-    val label: String,
-    val icon: androidx.compose.ui.graphics.vector.ImageVector
+    val label: String
 )

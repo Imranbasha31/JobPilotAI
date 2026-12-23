@@ -14,9 +14,9 @@ class JobRemoteDataSource(private val apiService: JobSearchApiService) {
         return withContext(Dispatchers.IO) {
             try {
                 val response = apiService.searchJobs(request)
-                Result.success(response)
+                Result.Success(response)
             } catch (e: Exception) {
-                Result.failure(e)
+                Result.Failure(e)
             }
         }
     }
@@ -25,9 +25,9 @@ class JobRemoteDataSource(private val apiService: JobSearchApiService) {
         return withContext(Dispatchers.IO) {
             try {
                 val response = apiService.getJobDetail(id, source)
-                Result.success(response)
+                Result.Success(response)
             } catch (e: Exception) {
-                Result.failure(e)
+                Result.Failure(e)
             }
         }
     }
@@ -36,9 +36,9 @@ class JobRemoteDataSource(private val apiService: JobSearchApiService) {
         return withContext(Dispatchers.IO) {
             try {
                 val response = apiService.getSupportedSources()
-                Result.success(response)
+                Result.Success(response)
             } catch (e: Exception) {
-                Result.failure(e)
+                Result.Failure(e)
             }
         }
     }

@@ -12,9 +12,9 @@ class NimRemoteDataSource(private val apiService: NimApiService) {
         return withContext(Dispatchers.IO) {
             try {
                 val response = apiService.chatCompletion(request)
-                Result.success(response)
+                Result.Success(response)
             } catch (e: Exception) {
-                Result.failure(e)
+                Result.Failure(e)
             }
         }
     }

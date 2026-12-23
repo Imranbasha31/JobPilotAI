@@ -186,19 +186,15 @@ fun FilterChips(
                 Chip(
                     selected = selectedSource == null,
                     onClick = { onSourceChange(null) },
-                    colors = ChipDefaults.chipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
+                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 ) { Text("All") }
                 listOf("naukri", "indeed", "linkedin", "workday", "foundit").forEach { source ->
                     Chip(
                         selected = selectedSource == source,
                         onClick = { onSourceChange(source) },
-                        colors = ChipDefaults.chipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                     ) { Text(source.capitalize()) }
                 }
             }
@@ -339,10 +335,8 @@ fun JobCard(
                     Chip(
                         modifier = Modifier.height(28.dp),
                         onClick = { /* Open job URL */ },
-                        colors = ChipDefaults.chipColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                     ) {
                         Text(job.source.capitalize(), fontSize = 11.sp)
                     }

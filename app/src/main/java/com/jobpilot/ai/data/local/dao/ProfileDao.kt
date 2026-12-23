@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
+import com.jobpilot.ai.data.local.entity.ProfileEntity
 
 @Dao
 interface ProfileDao {

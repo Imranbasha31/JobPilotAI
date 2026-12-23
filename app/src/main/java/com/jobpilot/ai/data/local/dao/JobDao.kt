@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import java.util.List
+import com.jobpilot.ai.data.local.entity.JobEntity
 
 @Dao
 interface JobDao {

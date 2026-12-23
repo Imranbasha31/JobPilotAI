@@ -2,6 +2,8 @@ package com.jobpilot.ai.data.repository
 
 import android.content.Context
 import com.jobpilot.ai.data.local.dao.ProfileDao
+import com.jobpilot.ai.data.local.entity.AgentSettingsEntity
+import com.jobpilot.ai.data.local.entity.ProjectEntity
 import com.jobpilot.ai.data.local.entity.ProfileEntity
 import com.jobpilot.ai.domain.model.Profile
 import com.jobpilot.ai.domain.model.Project

@@ -8,6 +8,7 @@ import com.jobpilot.ai.domain.repository.AgentLogRepository
 import com.jobpilot.ai.domain.repository.ApplicationRepository
 import com.jobpilot.ai.domain.repository.JobRepository
 import com.jobpilot.ai.domain.repository.ProfileRepository
+import com.jobpilot.ai.util.AgentController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -17,7 +18,7 @@ import javax.inject.Inject
 class LogAgentActionUseCase @Inject constructor(
     private val repository: AgentLogRepository
 ) {
-    operator fun invoke(log: AgentLog) = repository.logAction(log)
+    operator suspend fun invoke(log: AgentLog) = repository.logAction(log)
     suspend fun logActions(logs: List<AgentLog>) = repository.logActions(logs)
 }
 
@@ -35,7 +36,7 @@ class StartAutoApplyUseCase @Inject constructor(
     private val applicationRepository: ApplicationRepository,
     private val agentLogRepository: AgentLogRepository
 ) {
-    private var job: com.jobpilot.ai.service.AgentController? = null
+    private var job: AgentController? = null
     private var isRunning = false
 
     operator fun invoke(
@@ -51,7 +52,7 @@ class StartAutoApplyUseCase @Inject constructor(
         scope.launch(Dispatchers.IO) {
             try {
                 val profile = profileRepository.getProfileOnce() ?: return@launch
-                val sessionId = AgentLog.Companion.createSessionId()
+                val sessionId = createSessionId()
 
                 // Log start
                 agentLogRepository.logAction(AgentLog(

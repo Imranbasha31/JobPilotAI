@@ -11,7 +11,7 @@ import javax.inject.Inject
 class SearchJobsUseCase @Inject constructor(
     private val repository: JobRepository
 ) {
-    operator fun invoke(keywords: List<String>, locations: List<String>, sources: List<String>): Flow<Int> {
+    operator suspend fun invoke(keywords: List<String>, locations: List<String>, sources: List<String>): Int {
         return repository.refreshJobs(keywords, locations, sources)
     }
 }
@@ -31,13 +31,13 @@ class GetJobsUseCase @Inject constructor(
 class SaveJobUseCase @Inject constructor(
     private val repository: JobRepository
 ) {
-    operator fun invoke(jobId: String, saved: Boolean) = repository.updateJobSavedStatus(jobId, saved)
+    operator suspend fun invoke(jobId: String, saved: Boolean) = repository.updateJobSavedStatus(jobId, saved)
 }
 
 class ApplyToJobUseCase @Inject constructor(
     private val repository: JobRepository
 ) {
-    operator fun invoke(jobId: String, applicationId: String, status: String) {
+    operator suspend fun invoke(jobId: String, applicationId: String, status: String) {
         repository.updateJobApplicationStatus(jobId, true, applicationId, status)
     }
 }
@@ -45,7 +45,7 @@ class ApplyToJobUseCase @Inject constructor(
 class ScoreJobMatchUseCase @Inject constructor(
     private val repository: JobRepository
 ) {
-    operator fun invoke(job: Job, profile: Profile): Int {
+    operator suspend fun invoke(job: Job, profile: Profile): Int {
         return repository.scoreJobMatch(job, profile)
     }
 }

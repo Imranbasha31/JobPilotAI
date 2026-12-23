@@ -19,7 +19,7 @@ class GetApplicationsUseCase @Inject constructor(
 class UpdateApplicationStatusUseCase @Inject constructor(
     private val repository: ApplicationRepository
 ) {
-    operator fun invoke(id: String, status: String, interviewDate: Long = 0, interviewDetails: String = "") {
+    operator suspend fun invoke(id: String, status: String, interviewDate: Long = 0, interviewDetails: String = "") {
         repository.updateApplicationStatus(id, status, interviewDate, interviewDetails)
     }
 }

@@ -2,7 +2,6 @@ package com.jobpilot.ai.presentation.chat
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.hilt.lifecycle.ViewModel as HiltViewModel
 import com.jobpilot.ai.domain.model.ChatMessage
 import com.jobpilot.ai.domain.model.Profile
 import com.jobpilot.ai.domain.usecase.GetProfileUseCase
@@ -12,7 +11,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-@HiltViewModel
 class ChatViewModel(
     private val startAutoApplyUseCase: StartAutoApplyUseCase,
     private val getProfileUseCase: GetProfileUseCase

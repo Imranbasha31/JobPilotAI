@@ -19,8 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -32,16 +31,46 @@ import com.jobpilot.ai.presentation.profile.ProfileScreen
 import com.jobpilot.ai.presentation.tracker.TrackerScreen
 import com.jobpilot.ai.R
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    private val chatViewModel: com.jobpilot.ai.presentation.chat.ChatViewModel by hiltViewModel()
-    private val agentLiveViewModel: com.jobpilot.ai.presentation.agentlive.AgentLiveViewModel by hiltViewModel()
-    private val jobsViewModel: com.jobpilot.ai.presentation.jobs.JobsViewModel by hiltViewModel()
-    private val trackerViewModel: com.jobpilot.ai.presentation.tracker.TrackerViewModel by hiltViewModel()
-    private val profileViewModel: com.jobpilot.ai.presentation.profile.ProfileViewModel by hiltViewModel()
+    @Inject
+    lateinit var chatViewModelFactory: ViewModelProvider.Factory
+
+    @Inject
+    lateinit var agentLiveViewModelFactory: ViewModelProvider.Factory
+
+    @Inject
+    lateinit var jobsViewModelFactory: ViewModelProvider.Factory
+
+    @Inject
+    lateinit var trackerViewModelFactory: ViewModelProvider.Factory
+
+    @Inject
+    lateinit var profileViewModelFactory: ViewModelProvider.Factory
+
+    private val chatViewModel: com.jobpilot.ai.presentation.chat.ChatViewModel by lazy {
+        ViewModelProvider(this, chatViewModelFactory)[com.jobpilot.ai.presentation.chat.ChatViewModel::class.java]
+    }
+
+    private val agentLiveViewModel: com.jobpilot.ai.presentation.agentlive.AgentLiveViewModel by lazy {
+        ViewModelProvider(this, agentLiveViewModelFactory)[com.jobpilot.ai.presentation.agentlive.AgentLiveViewModel::class.java]
+    }
+
+    private val jobsViewModel: com.jobpilot.ai.presentation.jobs.JobsViewModel by lazy {
+        ViewModelProvider(this, jobsViewModelFactory)[com.jobpilot.ai.presentation.jobs.JobsViewModel::class.java]
+    }
+
+    private val trackerViewModel: com.jobpilot.ai.presentation.tracker.TrackerViewModel by lazy {
+        ViewModelProvider(this, trackerViewModelFactory)[com.jobpilot.ai.presentation.tracker.TrackerViewModel::class.java]
+    }
+
+    private val profileViewModel: com.jobpilot.ai.presentation.profile.ProfileViewModel by lazy {
+        ViewModelProvider(this, profileViewModelFactory)[com.jobpilot.ai.presentation.profile.ProfileViewModel::class.java]
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

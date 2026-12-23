@@ -2,7 +2,6 @@ package com.jobpilot.ai.presentation.tracker
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.hilt.lifecycle.ViewModel as HiltViewModel
 import com.jobpilot.ai.domain.model.Application
 import com.jobpilot.ai.domain.model.ApplicationStats
 import com.jobpilot.ai.domain.usecase.GetApplicationStatsUseCase
@@ -12,7 +11,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-@HiltViewModel
 class TrackerViewModel(
     private val getApplicationsUseCase: GetApplicationsUseCase,
     private val updateApplicationStatusUseCase: UpdateApplicationStatusUseCase,

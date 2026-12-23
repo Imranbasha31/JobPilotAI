@@ -1,7 +1,6 @@
 package com.jobpilot.ai.presentation.common
 
 import androidx.lifecycle.ViewModel
-import androidx.hilt.lifecycle.ViewModel as HiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navHost
@@ -14,7 +13,6 @@ import com.jobpilot.ai.presentation.profile.ProfileScreen
 import com.jobpilot.ai.presentation.tracker.TrackerScreen
 import javax.inject.Inject
 
-@HiltViewModel
 class NavGraphViewModel @Inject constructor() : ViewModel()
 
 enum class AppScreen(val route: String, val label: String, val icon: Int) {
@@ -26,22 +24,29 @@ enum class AppScreen(val route: String, val label: String, val icon: Int) {
 }
 
 @Composable
-fun AppNavHost(navController: NavHostController) {
+fun AppNavHost(
+    navController: NavHostController,
+    chatViewModel: com.jobpilot.ai.presentation.chat.ChatViewModel,
+    agentLiveViewModel: com.jobpilot.ai.presentation.agentlive.AgentLiveViewModel,
+    jobsViewModel: com.jobpilot.ai.presentation.jobs.JobsViewModel,
+    trackerViewModel: com.jobpilot.ai.presentation.tracker.TrackerViewModel,
+    profileViewModel: com.jobpilot.ai.presentation.profile.ProfileViewModel
+) {
     androidx.navigation.compose.NavHost(navController, startDestination = AppScreen.CHAT.route) {
         composable(AppScreen.CHAT.route) {
-            ChatScreen(viewModel = androidx.lifecycle.viewmodel.compose.viewModel())
+            ChatScreen(viewModel = chatViewModel)
         }
         composable(AppScreen.AGENT_LIVE.route) {
-            AgentLiveScreen(viewModel = androidx.lifecycle.viewmodel.compose.viewModel())
+            AgentLiveScreen(viewModel = agentLiveViewModel)
         }
         composable(AppScreen.JOBS.route) {
-            JobsScreen(viewModel = androidx.lifecycle.viewmodel.compose.viewModel())
+            JobsScreen(viewModel = jobsViewModel)
         }
         composable(AppScreen.TRACKER.route) {
-            TrackerScreen(viewModel = androidx.lifecycle.viewmodel.compose.viewModel())
+            TrackerScreen(viewModel = trackerViewModel)
         }
         composable(AppScreen.PROFILE.route) {
-            ProfileScreen(viewModel = androidx.lifecycle.viewmodel.compose.viewModel())
+            ProfileScreen(viewModel = profileViewModel)
         }
     }
 }

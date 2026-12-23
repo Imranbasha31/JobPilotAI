@@ -2,7 +2,6 @@ package com.jobpilot.ai.presentation.agentlive
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.hilt.lifecycle.ViewModel as HiltViewModel
 import com.jobpilot.ai.domain.model.AgentLog
 import com.jobpilot.ai.domain.model.AutoApplyConfig
 import com.jobpilot.ai.domain.model.Job
@@ -15,7 +14,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-@HiltViewModel
 class AgentLiveViewModel(
     private val startAutoApplyUseCase: StartAutoApplyUseCase,
     private val getAgentLogsUseCase: GetAgentLogsUseCase,

@@ -28,12 +28,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.icons.Icons
-import androidx.compose.material3.icons.filled.Pause
-import androidx.compose.material3.icons.filled.PlayArrow
-import androidx.compose.material3.icons.filled.Stop
-import androidx.compose.material3.icons.filled.TouchApp
-import androidx.compose.material3.icons.filled.Visibility
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -87,7 +81,7 @@ fun AgentLiveScreen(viewModel: AgentLiveViewModel = viewModel()) {
                 actions = {
                     IconButton(onClick = { showLogs = !showLogs }) {
                         Icon(
-                            imageVector = if (showLogs) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                            imageVector = androidx.compose.ui.graphics.vector.ImageVector.Default,
                             contentDescription = if (showLogs) "Hide Logs" else "Show Logs"
                         )
                     }

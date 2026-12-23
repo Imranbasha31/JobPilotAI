@@ -27,11 +27,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.icons.Icons
-import androidx.compose.material3.icons.filled.Mic
-import androidx.compose.material3.icons.filled.Send
-import androidx.compose.material3.icons.filled.AttachFile
-import androidx.compose.material3.icons.filled.RemoveRedEye
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -106,7 +101,7 @@ fun ChatScreen(
                 actions = {
                     IconButton(onClick = { onNavigateToAgentLive() }) {
                         Icon(
-                            imageVector = Icons.Default.RemoveRedEye,
+                            imageVector = androidx.compose.ui.graphics.vector.ImageVector.Default,
                             contentDescription = "Watch Agent",
                             tint = MaterialTheme.colorScheme.primary
                         )
@@ -304,7 +299,11 @@ fun InputBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onAttachClick) {
-                Icon(Icons.Default.AttachFile, contentDescription = "Attach", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(
+                    imageVector = androidx.compose.ui.graphics.vector.ImageVector.Default,
+                    contentDescription = "Attach",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
             
             TextField(
@@ -326,7 +325,11 @@ fun InputBar(
             )
             
             IconButton(onClick = onMicClick) {
-                Icon(Icons.Default.Mic, contentDescription = "Voice", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(
+                    imageVector = androidx.compose.ui.graphics.vector.ImageVector.Default,
+                    contentDescription = "Voice",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
             
             Button(
@@ -336,7 +339,11 @@ fun InputBar(
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 )
             ) {
-                Icon(Icons.Default.Send, contentDescription = "Send", tint = MaterialTheme.colorScheme.onPrimary)
+                Icon(
+                    imageVector = androidx.compose.ui.graphics.vector.ImageVector.Default,
+                    contentDescription = "Send",
+                    tint = MaterialTheme.colorScheme.onPrimary
+                )
             }
         }
     }

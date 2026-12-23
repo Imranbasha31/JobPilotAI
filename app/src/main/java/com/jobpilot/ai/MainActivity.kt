@@ -3,8 +3,9 @@ package com.jobpilot.ai
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.BottomNavigation
-import androidx.compose.material3.BottomNavigationItem
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -120,33 +121,34 @@ fun BottomNavigationBar(navController: androidx.navigation.NavController, curren
         NavigationItem("chat", "Chat", Icons.Default.Chat),
         NavigationItem("agent_live", "Agent", Icons.Default.SmartToy),
         NavigationItem("jobs", "Jobs", Icons.Default.Work),
-        NavigationItem("tracker", "Tracker", Icons.Default.TrackChanges),
+        NavigationItem("tracker", "Tracker", Icons.Default.BarChart),
         NavigationItem("profile", "Profile", Icons.Default.Person)
     )
 
-    androidx.compose.material3.BottomNavigation(
+    Row(
         modifier = Modifier.fillMaxWidth(),
-        backgroundColor = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.onSurface
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
         items.forEach { item ->
             val selected = currentRoute == item.route
-            BottomNavigationItem(
-                icon = { Icon(item.icon, contentDescription = item.label) },
-                label = { Text(item.label, fontSize = 12.sp) },
-                selected = selected,
-                onClick = {
-                    navController.navigate(item.route) {
-                        popUpTo("chat") {
-                            inclusive = false
-                        }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
-                selectedContentColor = MaterialTheme.colorScheme.primary,
-                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable { navController.navigate(item.route) { popUpTo("chat") { inclusive = false }; launchSingleTop = true; restoreState = true } },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Icon(
+                    imageVector = item.icon,
+                    contentDescription = item.label,
+                    tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = item.label,
+                    fontSize = 10.sp,
+                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }

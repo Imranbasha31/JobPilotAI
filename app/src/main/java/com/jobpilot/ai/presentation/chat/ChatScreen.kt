@@ -13,12 +13,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.Chip
-import androidx.compose.material3.ChipDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -35,6 +33,7 @@ import androidx.compose.material3.icons.filled.Send
 import androidx.compose.material3.icons.filled.AttachFile
 import androidx.compose.material3.icons.filled.RemoveRedEye
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -61,7 +61,7 @@ fun ChatScreen(
     val messages by viewModel.messages.collectAsState()
     val isTyping by viewModel.isTyping.collectAsState()
     val suggestions by viewModel.suggestions.collectAsState()
-    val scrollState = rememberScrollState()
+    val scrollState = rememberLazyListState()
     var inputText by remember { mutableStateOf("") }
 
     Surface(
@@ -263,13 +263,13 @@ fun SuggestionsChips(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             suggestions.forEach { suggestion ->
-                Chip(
-                    onClick = { onClick(suggestion) },
-                    modifier = Modifier.weight(1f, fill = false),
-                    colors = ChipDefaults.chipColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
+                Box(
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(20.dp))
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                        .clickable { onClick(suggestion) },
+                    contentAlignment = Alignment.Center
                 ) {
                     Text(text = suggestion, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }

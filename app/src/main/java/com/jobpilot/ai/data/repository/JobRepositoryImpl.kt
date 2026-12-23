@@ -168,7 +168,7 @@ class JobRepositoryImpl @Inject constructor(
         for (skill in jobSkills) {
             if (profileSkills.contains(skill)) matchingCount++
         }
-        val skillScore = (matchingCount.toDouble() / max(1, jobSkills.size) * 40).toInt()
+        val skillScore = (matchingCount.toDouble() / (if (jobSkills.size > 0) jobSkills.size else 1) * 40).toInt()
         score += skillScore.coerceAtMost(40)
         
         // Location match (20 points max)

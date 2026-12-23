@@ -42,7 +42,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
 class AgentWebViewManager(
     private val context: Context,
-    private val webView: WebView,
+    internal val webView: WebView,
     private val learnedDao: LearnedSelectorDao,
     private val onVisionNeeded: suspend (Bitmap) -> Pair<Int, Int>?,
     private val onLog: (String) -> Unit,

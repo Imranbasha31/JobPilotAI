@@ -338,7 +338,7 @@ fun JobCard(
                             .height(28.dp)
                             .padding(horizontal = 12.dp)
                             .fillMaxWidth()
-                            .clickable { /* Open job URL */ },
+                            .clickable { /* Open job URL */ }
                         shape = RoundedCornerShape(14.dp),
                         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                         colors = CardDefaults.cardColors(

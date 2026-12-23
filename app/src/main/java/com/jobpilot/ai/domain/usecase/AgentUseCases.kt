@@ -162,7 +162,8 @@ class StartAutoApplyUseCase @Inject constructor(
                     details = "Auto-apply completed. Applied: $appliedCount, Failed: $failedCount",
                     status = "SUCCESS",
                     jobId = "",
-                    url = ""
+                    url = "",
+                    screenshotPath = ""
                 ))
 
                 onComplete(appliedCount, failedCount)
@@ -176,7 +177,8 @@ class StartAutoApplyUseCase @Inject constructor(
                     details = "Auto-apply error: ${e.message}",
                     status = "ERROR",
                     jobId = "",
-                    url = ""
+                    url = "",
+                    screenshotPath = ""
                 ))
                 onComplete(0, 0)
             } finally {

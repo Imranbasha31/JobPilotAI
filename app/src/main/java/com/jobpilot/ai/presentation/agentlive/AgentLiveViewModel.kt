@@ -61,9 +61,10 @@ class AgentLiveViewModel(
                     details = details,
                     status = "INFO",
                     jobId = "",
-                    url = _currentUrl.value
+                    url = _currentUrl.value,
+                    screenshotPath = ""
                 )
-                logAgentActionUseCase(log)
+                viewModelScope.launch { logAgentActionUseCase(log) }
                 _logs.value = _logs.value + log
             },
             onComplete = { applied, failed ->

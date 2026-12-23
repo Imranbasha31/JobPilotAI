@@ -164,7 +164,7 @@ class JobRepositoryImpl @Inject constructor(
         // Skill match (40 points max)
         val jobSkills = (job.requirements + " " + job.description).lowercase().split(" ").toSet()
         val profileSkills = profile.skills.map { it.lowercase() }.toSet()
-        val matchingSkills = jobSkills.intersect(profileSkills)
+        val matchingSkills = jobSkills.filter { profileSkills.contains(it) }
         val skillScore = (matchingSkills.size.toDouble() / max(1, jobSkills.size) * 40).toInt()
         score += skillScore.coerceAtMost(40)
         

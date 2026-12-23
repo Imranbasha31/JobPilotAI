@@ -3,7 +3,6 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("com.google.dagger.hilt.android")
     id("kotlin-kapt")
-    id("com.google.devtools.ksp") version "1.9.22-1.0.13"
     id("org.jetbrains.kotlin.plugin.serialization") version "1.9.22"
 }
 
@@ -57,7 +56,7 @@ dependencies {
     // Core Android
     val coreKtx = "1.12.0"
     val lifecycleVersion = "2.7.0"
-    val roomVersion = "2.6.1"
+    val roomVersion = "2.7.0"
     val hiltVersion = "2.50"
     val composeBom = "2024.02.00"
     val retrofitVersion = "2.11.0"
@@ -81,10 +80,10 @@ dependencies {
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
     kapt("com.google.dagger:hilt-compiler:$hiltVersion")
 
-    // Room Database - use KSP for annotation processing (KAPT causes processingEnv NPE)
+    // Room Database - use KAPT
     implementation("androidx.room:room-runtime:$roomVersion")
     implementation("androidx.room:room-ktx:$roomVersion")
-    ksp("androidx.room:room-compiler:$roomVersion")
+    kapt("androidx.room:room-compiler:$roomVersion")
 
     // Retrofit & OkHttp
     implementation("com.squareup.retrofit2:retrofit:$retrofitVersion")

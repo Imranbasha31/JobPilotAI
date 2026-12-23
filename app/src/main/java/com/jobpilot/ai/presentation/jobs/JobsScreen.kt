@@ -337,12 +337,12 @@ fun JobCard(
                         modifier = Modifier
                             .height(28.dp)
                             .padding(horizontal = 12.dp)
+                            .fillMaxWidth()
                             .background(
                                 color = MaterialTheme.colorScheme.surfaceVariant,
                                 shape = RoundedCornerShape(14.dp)
                             )
-                            .fillMaxWidth()
-                            .clickable { /* Open job URL */ }
+                            .clickable { /* Open job URL */ },
                         contentAlignment = Alignment.Center
                     ) {
                         Text(job.source.capitalize(), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)

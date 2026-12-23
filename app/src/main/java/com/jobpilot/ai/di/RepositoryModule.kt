@@ -1,5 +1,6 @@
 package com.jobpilot.ai.di
 
+import android.content.Context
 import com.jobpilot.ai.data.local.dao.AgentLogDao
 import com.jobpilot.ai.data.local.dao.ApplicationDao
 import com.jobpilot.ai.data.local.dao.JobDao
@@ -16,6 +17,7 @@ import com.jobpilot.ai.domain.repository.JobRepository
 import com.jobpilot.ai.domain.repository.ProfileRepository
 import com.jobpilot.ai.domain.repository.ApplicationRepository
 import com.jobpilot.ai.domain.repository.AgentLogRepository
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -50,8 +52,11 @@ object RepositoryModule {
 
     @Provides
     @Singleton
-    fun provideProfileRepository(profileDao: ProfileDao): ProfileRepository {
-        return ProfileRepositoryImpl(profileDao)
+    fun provideProfileRepository(
+        profileDao: ProfileDao,
+        @ApplicationContext context: Context
+    ): ProfileRepository {
+        return ProfileRepositoryImpl(profileDao, context)
     }
 
     @Provides

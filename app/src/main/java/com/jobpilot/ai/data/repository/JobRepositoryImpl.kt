@@ -2,6 +2,7 @@ package com.jobpilot.ai.data.repository
 
 import com.jobpilot.ai.data.local.dao.JobDao
 import com.jobpilot.ai.data.local.entity.JobEntity
+import com.jobpilot.ai.data.local.entity.createJobId
 import com.jobpilot.ai.data.remote.datasource.JobRemoteDataSource
 import com.jobpilot.ai.data.remote.datasource.NimRemoteDataSource
 import com.jobpilot.ai.data.remote.model.RemoteJob

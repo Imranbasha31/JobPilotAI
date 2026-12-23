@@ -4,8 +4,6 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import androidx.room.TypeConverters
-import com.jobpilot.ai.data.local.converter.Converters
 import com.jobpilot.ai.data.local.dao.AgentLogDao
 import com.jobpilot.ai.data.local.dao.ApplicationDao
 import com.jobpilot.ai.data.local.dao.JobDao
@@ -27,7 +25,6 @@ import com.jobpilot.ai.data.local.entity.ProfileEntity
     version = 1,
     exportSchema = false
 )
-@TypeConverters(Converters::class)
 abstract class JobPilotDatabase : RoomDatabase() {
     abstract fun jobDao(): JobDao
     abstract fun applicationDao(): ApplicationDao

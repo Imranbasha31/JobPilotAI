@@ -21,7 +21,7 @@ data class JobEntity(
     val sourceUrl: String = "",
     val sourceJobId: String = "",
     val postedDate: Long = 0,
-    val scrapedDate: Long = System.currentTimeMillis(),
+    val scrapedDate: Long = 0,
     val matchScore: Int = 0,
     val isApplied: Boolean = false,
     val isSaved: Boolean = false,
@@ -30,8 +30,6 @@ data class JobEntity(
     val appliedDate: Long = 0,
     val interviewDate: Long = 0,
     val notes: String = ""
-) {
-    companion object {
-        fun createId(source: String, sourceJobId: String): String = "${source}_${sourceJobId}"
-    }
-}
+)
+
+fun createJobId(source: String, sourceJobId: String): String = "${source}_${sourceJobId}"

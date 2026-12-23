@@ -236,7 +236,7 @@ class JobRepositoryImpl @Inject constructor(
 
     private fun remoteToEntity(remote: RemoteJob, source: String): JobEntity {
         return JobEntity(
-            id = JobEntity.createId(source, remote.sourceJobId),
+            id = createJobId(source, remote.sourceJobId),
             title = remote.title,
             company = remote.company,
             companyLogoUrl = remote.companyLogoUrl,

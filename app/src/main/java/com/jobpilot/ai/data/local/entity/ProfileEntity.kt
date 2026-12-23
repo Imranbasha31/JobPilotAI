@@ -4,10 +4,8 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverters
 import com.jobpilot.ai.data.local.converter.Converters
-import kotlinx.serialization.Serializable
 
 @Entity(tableName = "profile")
-@Serializable
 @TypeConverters(Converters::class)
 data class ProfileEntity(
     @PrimaryKey val id: Int = 1,

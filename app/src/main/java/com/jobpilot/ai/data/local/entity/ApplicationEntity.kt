@@ -2,10 +2,8 @@ package com.jobpilot.ai.data.local.entity
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import kotlinx.serialization.Serializable
 
 @Entity(tableName = "applications")
-@Serializable
 data class ApplicationEntity(
     @PrimaryKey val id: String = "",
     val jobId: String = "",

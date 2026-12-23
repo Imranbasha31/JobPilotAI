@@ -9,6 +9,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.Icons
+import androidx.compose.material3.Icons.Default
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +32,7 @@ import com.jobpilot.ai.presentation.jobs.JobsScreen
 import com.jobpilot.ai.presentation.profile.ProfileScreen
 import com.jobpilot.ai.presentation.tracker.TrackerScreen
 import com.jobpilot.ai.R
+import com.jobpilot.ai.ui.theme.JobPilotAITheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.launch
@@ -114,11 +117,11 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun BottomNavigationBar(navController: androidx.navigation.NavController, currentRoute: String) {
     val items = listOf(
-        NavigationItem("chat", "Chat", androidx.compose.material.icons.filled.Chat),
-        NavigationItem("agent_live", "Agent", androidx.compose.material.icons.filled.SmartToy),
-        NavigationItem("jobs", "Jobs", androidx.compose.material.icons.filled.Work),
-        NavigationItem("tracker", "Tracker", androidx.compose.material.icons.filled.TrackChanges),
-        NavigationItem("profile", "Profile", androidx.compose.material.icons.filled.Person)
+        NavigationItem("chat", "Chat", Icons.Default.Chat),
+        NavigationItem("agent_live", "Agent", Icons.Default.SmartToy),
+        NavigationItem("jobs", "Jobs", Icons.Default.Work),
+        NavigationItem("tracker", "Tracker", Icons.Default.TrackChanges),
+        NavigationItem("profile", "Profile", Icons.Default.Person)
     )
 
     androidx.compose.material3.BottomNavigation(

@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 #
 # Gradle start up script for UN*X
 #
@@ -135,7 +135,7 @@ if $cygwin || $msys ; then
 fi
 
 # Split up the JVM_OPTS And GRADLE_OPTS values into an array, following the shell quoting and substitution rules
-function splitJvmOpts() {
+splitJvmOpts() {
     JVM_OPTS=("$@")
 }
 eval splitJvmOpts $DEFAULT_JVM_OPTS $JAVA_OPTS $GRADLE_OPTS

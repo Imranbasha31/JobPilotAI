@@ -342,7 +342,7 @@ fun JobCard(
                                 color = MaterialTheme.colorScheme.surfaceVariant,
                                 shape = RoundedCornerShape(14.dp)
                             )
-                            .clickable { /* Open job URL */ },
+                            .clickable { /* Open job URL */ }
                         contentAlignment = Alignment.Center
                     ) {
                         Text(job.source.capitalize(), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)

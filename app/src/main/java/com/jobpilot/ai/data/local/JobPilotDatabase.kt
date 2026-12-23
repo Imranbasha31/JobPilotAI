@@ -7,6 +7,7 @@ import androidx.room.RoomDatabase
 import com.jobpilot.ai.data.local.dao.AgentLogDao
 import com.jobpilot.ai.data.local.dao.ApplicationDao
 import com.jobpilot.ai.data.local.dao.JobDao
+import com.jobpilot.ai.data.local.dao.LearnedSelectorDao
 import com.jobpilot.ai.data.local.dao.ProfileDao
 import com.jobpilot.ai.data.local.entity.AgentLogEntity
 import com.jobpilot.ai.data.local.entity.ApplicationEntity

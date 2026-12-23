@@ -27,7 +27,7 @@
             android:layout_height="32dp"
             android:layout_marginEnd="4dp"
             android:background="@drawable/pip_button_bg"
-            android:src="@android:drawable/ic_menu_fullscreen"
+            android:src="@drawable/ic_expand"
             android:contentDescription="Expand" />
 
         <ImageButton

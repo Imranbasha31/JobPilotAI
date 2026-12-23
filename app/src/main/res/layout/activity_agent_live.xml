@@ -45,7 +45,7 @@
 
             <ProgressBar
                 android:id="@+id/progressBarProgress"
-                style="@style/Widget.Material3.ProgressBar.Horizontal"
+                style="@android:style/Widget.ProgressBar.Horizontal"
                 android:layout_width="match_parent"
                 android:layout_height="8dp"
                 android:layout_marginTop="12dp"
@@ -76,7 +76,7 @@
 
         <ProgressBar
             android:id="@+id/progressBar"
-            style="@style/Widget.Material3.ProgressBar.Horizontal"
+            style="@android:style/Widget.ProgressBar.Horizontal"
             android:layout_width="match_parent"
             android:layout_height="4dp"
             android:layout_gravity="top"
@@ -110,7 +110,7 @@
                 android:layout_weight="1"
                 android:layout_marginEnd="8dp"
                 android:text="Pause"
-                style="@style/Widget.Material3.Button.OutlinedButton" />
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
 
             <Button
                 android:id="@+id/btnStop"
@@ -120,7 +120,7 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginEnd="4dp"
                 android:text="Stop"
-                style="@style/Widget.Material3.Button.FilledButton"
+                style="@style/Widget.MaterialComponents.Button"
                 android:backgroundTint="@color/error" />
 
             <Button
@@ -130,7 +130,7 @@
                 android:layout_weight="1"
                 android:layout_marginStart="8dp"
                 android:text="Take Control"
-                style="@style/Widget.Material3.Button.OutlinedButton" />
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
@@ -179,7 +179,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textSize="12sp"
-                    android:fontFamily="@font/jetbrains_mono"
+                    android:fontFamily="monospace"
                     android:textColor="@color/log_text"
                     android:background="@color/log_bg"
                     android:padding="12dp" />

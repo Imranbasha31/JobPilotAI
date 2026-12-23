@@ -7,7 +7,6 @@ plugins {
 }
 
 kapt {
-    correctErrorTypes = true
     mapDiagnosticLocations = false
 }
 

@@ -77,6 +77,7 @@ dependencies {
 
     // Hilt DI - use KAPT
     implementation("com.google.dagger:hilt-android:$hiltVersion")
+    implementation("androidx.hilt:hilt-viewmodel:$hiltVersion")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
     kapt("com.google.dagger:hilt-compiler:$hiltVersion")
 

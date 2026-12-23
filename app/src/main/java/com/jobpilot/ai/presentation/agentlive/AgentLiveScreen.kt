@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -315,15 +316,10 @@ fun LogEntry(log: AgentLog) {
             
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(4.dp))
             
-            Text(
+            MonospaceText(
                 text = log.details,
                 fontSize = 12.sp,
-                color = Color(0xFFE2E8F0),
-                fontFamily = androidx.compose.ui.text.font.FontFamily(
-                    androidx.compose.ui.text.font.Font(
-                        androidx.compose.ui.res.fontResource(R.font.jetbrains_mono_regular)
-                    )
-                )
+                color = Color(0xFFE2E8F0)
             )
             
             if (log.jobId.isNotBlank()) {
@@ -336,6 +332,17 @@ fun LogEntry(log: AgentLog) {
             }
         }
     }
+}
+
+@Composable
+fun MonospaceText(text: String, fontSize: androidx.compose.ui.unit.TextUnit = 12.sp, color: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.White, fontWeight: androidx.compose.ui.text.font.FontWeight = androidx.compose.ui.text.font.FontWeight.Normal) {
+    androidx.compose.material3.Text(
+        text = text,
+        fontSize = fontSize,
+        color = color,
+        fontWeight = fontWeight,
+        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
+    )
 }
 
 @Composable

@@ -231,7 +231,6 @@ fun ApplicationCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .fillMaxWidth()
             .padding(vertical = 4.dp),
         shape = RoundedCornerShape(12.dp),
         onClick = onClick

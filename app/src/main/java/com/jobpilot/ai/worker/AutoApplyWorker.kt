@@ -11,7 +11,6 @@ import androidx.work.WorkManager
 import com.jobpilot.ai.domain.usecase.AgentUseCases
 import com.jobpilot.ai.domain.usecase.JobUseCases
 import com.jobpilot.ai.domain.usecase.ProfileUseCases
-import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.worker.HiltWorkerFactory
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
@@ -36,9 +35,38 @@ class AutoApplyWorker @Inject constructor(
 
     companion object {
         fun createFactory(): HiltWorkerFactory = HiltWorkerFactory()
-    }
-
-    // Remove lazy initialization since we use @Inject
+        private const val WORK_NAME = "auto_apply_work"
+        private const val INTERVAL_HOURS = 4L
+        
+        fun schedule(context: Context) {
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.UNMETERED) // WiFi only
+                .setRequiresBatteryNotLow(true) // Battery > 20%
+                .setRequiresDeviceIdle(false) // Don't require idle
+                .build()
+            
+            val request = PeriodicWorkRequest.Builder(AutoApplyWorker::class.java, INTERVAL_HOURS, TimeUnit.HOURS)
+                .setConstraints(constraints)
+                .addTag("jobpilot_auto_apply")
+                .build()
+            
+            WorkManager.getInstance(context)
+                .enqueueUniquePeriodicWork(
+                    WORK_NAME,
+                    ExistingPeriodicWorkPolicy.KEEP,
+                    request
+                )
+        }
+        
+        fun cancel(context: Context) {
+            WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
+        }
+        
+        fun isScheduled(context: Context): Boolean {
+            return WorkManager.getInstance(context)
+                .getWorkInfosByTagLiveData("jobpilot_auto_apply")
+                .value?.any { it.state.isFinished.not() } ?: false
+        }
     }
 
     override suspend fun doWork(): Result {
@@ -90,46 +118,11 @@ class AutoApplyWorker @Inject constructor(
         }
     }
     
-    private fun shouldRunNow(profile: Profile): Boolean {
+    private fun shouldRunNow(profile: com.jobpilot.ai.domain.model.Profile): Boolean {
         val calendar = java.util.Calendar.getInstance()
         val hour = calendar.get(java.util.Calendar.HOUR_OF_DAY)
         
         // Run between 9 AM and 8 PM
         return hour >= 9 && hour <= 20
-    }
-
-    companion object {
-        private const val WORK_NAME = "auto_apply_work"
-        private const val INTERVAL_HOURS = 4L
-        
-        fun schedule(context: Context) {
-            val constraints = Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.UNMETERED) // WiFi only
-                .setRequiresBatteryNotLow(true) // Battery > 20%
-                .setRequiresDeviceIdle(false) // Don't require idle
-                .build()
-            
-            val request = PeriodicWorkRequest.Builder(AutoApplyWorker::class.java, INTERVAL_HOURS, TimeUnit.HOURS)
-                .setConstraints(constraints)
-                .addTag("jobpilot_auto_apply")
-                .build()
-            
-            WorkManager.getInstance(context)
-                .enqueueUniquePeriodicWork(
-                    WORK_NAME,
-                    ExistingPeriodicWorkPolicy.KEEP,
-                    request
-                )
-        }
-        
-        fun cancel(context: Context) {
-            WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
-        }
-        
-        fun isScheduled(context: Context): Boolean {
-            return WorkManager.getInstance(context)
-                .getWorkInfosByTagLiveData("jobpilot_auto_apply")
-                .value?.any { it.state.isFinished.not() } ?: false
-        }
     }
 }

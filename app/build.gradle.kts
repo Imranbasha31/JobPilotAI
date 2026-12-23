@@ -3,7 +3,6 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("com.google.dagger.hilt.android")
     id("com.google.devtools.ksp")
-    id("kotlin-kapt")
 }
 
 android {
@@ -67,6 +66,7 @@ dependencies {
     val materialVersion = "1.12.0"
     val coroutinesVersion = "1.7.3"
     val flowVersion = "1.0.0"
+    val kspVersion = "1.9.20-1.0.14" // KSP version matching Kotlin 1.9.20
 
     // AndroidX Core
     implementation("androidx.core:core-ktx:$coreKtx")
@@ -74,16 +74,15 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:$lifecycleVersion")
     implementation("androidx.activity:activity-compose:1.8.2")
 
-    // Hilt DI
+    // Hilt DI - use KSP
     implementation("com.google.dagger:hilt-android:$hiltVersion")
-    kapt("com.google.dagger:hilt-compiler:$hiltVersion")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
     ksp("com.google.dagger:hilt-compiler:$hiltVersion")
 
-    // Room Database
+    // Room Database - use KSP
     implementation("androidx.room:room-runtime:$roomVersion")
     implementation("androidx.room:room-ktx:$roomVersion")
-    kapt("androidx.room:room-compiler:$roomVersion")
+    ksp("androidx.room:room-compiler:$roomVersion")
 
     // Retrofit & OkHttp
     implementation("com.squareup.retrofit2:retrofit:$retrofitVersion")

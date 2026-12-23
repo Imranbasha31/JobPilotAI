@@ -9,6 +9,7 @@ import com.jobpilot.ai.domain.repository.ApplicationRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -67,11 +68,11 @@ class ApplicationRepositoryImpl @Inject constructor(
 
     override fun getApplicationStats(): Flow<ApplicationStats> {
         return combine(
-            applicationDao.getAppliedCount(),
-            applicationDao.getInterviewCount(),
-            applicationDao.getRejectedCount(),
-            applicationDao.getPendingCount(),
-            applicationDao.getNeedAttentionCount()
+            flow { emit(applicationDao.getAppliedCount()) },
+            flow { emit(applicationDao.getInterviewCount()) },
+            flow { emit(applicationDao.getRejectedCount()) },
+            flow { emit(applicationDao.getPendingCount()) },
+            flow { emit(applicationDao.getNeedAttentionCount()) }
         ) { applied, interview, rejected, pending, needAttention ->
             ApplicationStats(
                 applied = applied,

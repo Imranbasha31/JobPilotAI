@@ -114,11 +114,11 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun BottomNavigationBar(navController: androidx.navigation.NavController, currentRoute: String) {
     val items = listOf(
-        NavigationItem("chat", "Chat", androidx.compose.material3.icons.filled.Chat),
-        NavigationItem("agent_live", "Agent", androidx.compose.material3.icons.filled.SmartToy),
-        NavigationItem("jobs", "Jobs", androidx.compose.material3.icons.filled.Work),
-        NavigationItem("tracker", "Tracker", androidx.compose.material3.icons.filled.TrackChanges),
-        NavigationItem("profile", "Profile", androidx.compose.material3.icons.filled.Person)
+        NavigationItem("chat", "Chat", androidx.compose.material.icons.filled.Chat),
+        NavigationItem("agent_live", "Agent", androidx.compose.material.icons.filled.SmartToy),
+        NavigationItem("jobs", "Jobs", androidx.compose.material.icons.filled.Work),
+        NavigationItem("tracker", "Tracker", androidx.compose.material.icons.filled.TrackChanges),
+        NavigationItem("profile", "Profile", androidx.compose.material.icons.filled.Person)
     )
 
     androidx.compose.material3.BottomNavigation(
@@ -134,8 +134,7 @@ fun BottomNavigationBar(navController: androidx.navigation.NavController, curren
                 selected = selected,
                 onClick = {
                     navController.navigate(item.route) {
-                        popUpTo(navController.graph.findStartDestination().id) {
-                            saveState = true
+                        popUpTo(navController.graph.startDestination.id) {
                         }
                         launchSingleTop = true
                         restoreState = true

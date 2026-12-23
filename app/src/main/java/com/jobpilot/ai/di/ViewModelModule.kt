@@ -19,6 +19,7 @@ import com.jobpilot.ai.presentation.chat.ChatViewModel
 import com.jobpilot.ai.presentation.jobs.JobsViewModel
 import com.jobpilot.ai.presentation.profile.ProfileViewModel
 import com.jobpilot.ai.presentation.tracker.TrackerViewModel
+import com.jobpilot.ai.service.AgentWebViewManager
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -49,12 +50,13 @@ object ViewModelModule {
     fun provideAgentLiveViewModelFactory(
         startAutoApplyUseCase: StartAutoApplyUseCase,
         getAgentLogsUseCase: GetAgentLogsUseCase,
-        logAgentActionUseCase: LogAgentActionUseCase
+        logAgentActionUseCase: LogAgentActionUseCase,
+        webViewManager: AgentWebViewManager
     ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
             if (modelClass == AgentLiveViewModel::class.java) {
-                return AgentLiveViewModel(startAutoApplyUseCase, getAgentLogsUseCase, logAgentActionUseCase) as T
+                return AgentLiveViewModel(startAutoApplyUseCase, getAgentLogsUseCase, logAgentActionUseCase, webViewManager) as T
             }
             throw IllegalArgumentException("Unknown ViewModel class: $modelClass")
         }

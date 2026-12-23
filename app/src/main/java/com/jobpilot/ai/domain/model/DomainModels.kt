@@ -51,9 +51,9 @@ data class Job(
 
     val matchScoreColor: Int
         get() = when {
-            matchScore >= 80 -> 0xFF10B981 // Green
-            matchScore >= 70 -> 0xFFF59E0B // Yellow
-            else -> 0xFFEF4444 // Red
+            matchScore >= 80 -> 0xFF10B981.toInt() // Green
+            matchScore >= 70 -> 0xFFF59E0B.toInt() // Yellow
+            else -> 0xFFEF4444.toInt() // Red
         }
 
     val workModeDisplay: String
@@ -90,13 +90,13 @@ data class Application(
 ) {
     val statusColor: Int
         get() = when (status.uppercase()) {
-            "APPLIED" -> 0xFF3B82F6
-            "INTERVIEW" -> 0xFF8B5CF6
-            "REJECTED" -> 0xFFEF4444
-            "PENDING" -> 0xFFF59E0B
-            "OFFER" -> 0xFF10B981
-            "NEED_ATTENTION" -> 0xFFF97316
-            else -> 0xFF6B7280
+            "APPLIED" -> 0xFF3B82F6.toInt()
+            "INTERVIEW" -> 0xFF8B5CF6.toInt()
+            "REJECTED" -> 0xFFEF4444.toInt()
+            "PENDING" -> 0xFFF59E0B.toInt()
+            "OFFER" -> 0xFF10B981.toInt()
+            "NEED_ATTENTION" -> 0xFFF97316.toInt()
+            else -> 0xFF6B7280.toInt()
         }
 
     val statusDisplay: String
@@ -188,10 +188,10 @@ data class AgentLog(
 ) {
     val statusColor: Int
         get() = when (status.uppercase()) {
-            "SUCCESS" -> 0xFF22C55E
-            "WARNING" -> 0xFFF59E0B
-            "ERROR" -> 0xFFEF4444
-            else -> 0xFF3B82F6
+            "SUCCESS" -> 0xFF22C55E.toInt()
+            "WARNING" -> 0xFFF59E0B.toInt()
+            "ERROR" -> 0xFFEF4444.toInt()
+            else -> 0xFF3B82F6.toInt()
         }
 }
 

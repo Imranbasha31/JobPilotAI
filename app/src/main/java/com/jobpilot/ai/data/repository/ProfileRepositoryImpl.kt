@@ -123,7 +123,7 @@ class ProfileRepositoryImpl @Inject constructor(
         )
     }
 
-    private fun projectEntityToDomain(entity: ProfileEntity.ProjectEntity): Project {
+    private fun projectEntityToDomain(entity: ProjectEntity): Project {
         return Project(
             name = entity.name,
             description = entity.description,
@@ -132,8 +132,8 @@ class ProfileRepositoryImpl @Inject constructor(
         )
     }
 
-    private fun projectDomainToEntity(project: Project): ProfileEntity.ProjectEntity {
-        return ProfileEntity.ProjectEntity(
+    private fun projectDomainToEntity(project: Project): ProjectEntity {
+        return ProjectEntity(
             name = project.name,
             description = project.description,
             technologies = project.technologies,
@@ -141,7 +141,7 @@ class ProfileRepositoryImpl @Inject constructor(
         )
     }
 
-    private fun agentSettingsEntityToDomain(entity: ProfileEntity.AgentSettingsEntity): AgentSettings {
+    private fun agentSettingsEntityToDomain(entity: AgentSettingsEntity): AgentSettings {
         return AgentSettings(
             dailyLimit = entity.dailyLimit,
             maxPerSite = entity.maxPerSite,
@@ -155,8 +155,8 @@ class ProfileRepositoryImpl @Inject constructor(
         )
     }
 
-    private fun agentSettingsDomainToEntity(settings: AgentSettings): ProfileEntity.AgentSettingsEntity {
-        return ProfileEntity.AgentSettingsEntity(
+    private fun agentSettingsDomainToEntity(settings: AgentSettings): AgentSettingsEntity {
+        return AgentSettingsEntity(
             dailyLimit = settings.dailyLimit,
             maxPerSite = settings.maxPerSite,
             minMatchScore = settings.minMatchScore,

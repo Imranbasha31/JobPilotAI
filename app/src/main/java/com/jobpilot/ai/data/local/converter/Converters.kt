@@ -62,10 +62,10 @@ class Converters {
                 dailyLimit = map["dailyLimit"]?.toIntOrNull() ?: 0,
                 maxPerSite = map["maxPerSite"]?.toIntOrNull() ?: 0,
                 minMatchScore = map["minMatchScore"]?.toIntOrNull() ?: 0,
-                autoMode = map["autoMode"]?.toBooleanOrNull() ?: false,
-                askMeMode = map["askMeMode"]?.toBooleanOrNull() ?: false,
+                autoMode = map["autoMode"] == "true",
+                askMeMode = map["askMeMode"] == "true",
                 enabledSites = map["enabledSites"]?.let { it.split(",").filter { it.isNotEmpty() } } ?: emptyList(),
-                headlessMode = map["headlessMode"]?.toBooleanOrNull() ?: false,
+                headlessMode = map["headlessMode"] == "true",
                 delayBetweenApplications = map["delayBetweenApplications"]?.toLongOrNull() ?: 0,
                 maxRetries = map["maxRetries"]?.toIntOrNull() ?: 0
             )

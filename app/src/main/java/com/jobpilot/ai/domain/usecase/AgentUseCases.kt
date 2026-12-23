@@ -63,7 +63,8 @@ class StartAutoApplyUseCase @Inject constructor(
                     details = "Starting auto-apply with config: ${config.maxApplications} jobs, sources: ${config.enabledSources.joinToString()}",
                     status = "INFO",
                     jobId = "",
-                    url = ""
+                    url = "",
+                    screenshotPath = ""
                 ))
 
                 var appliedCount = 0
@@ -106,7 +107,8 @@ class StartAutoApplyUseCase @Inject constructor(
                             details = "Attempting to apply to ${jobItem.title} at ${jobItem.company}",
                             status = "INFO",
                             jobId = jobItem.id,
-                            url = jobItem.sourceUrl
+                            url = jobItem.sourceUrl,
+                            screenshotPath = ""
                         ))
 
                         onProgress(appliedCount + 1, config.maxApplications, "${jobItem.title} at ${jobItem.company}")
@@ -128,7 +130,8 @@ class StartAutoApplyUseCase @Inject constructor(
                                 details = "Successfully applied to ${jobItem.title} at ${jobItem.company}",
                                 status = "SUCCESS",
                                 jobId = jobItem.id,
-                                url = jobItem.sourceUrl
+                                url = jobItem.sourceUrl,
+                                screenshotPath = ""
                             ))
                         } else {
                             failedCount++
@@ -140,7 +143,8 @@ class StartAutoApplyUseCase @Inject constructor(
                                 details = "Failed to apply to ${jobItem.title} at ${jobItem.company}",
                                 status = "ERROR",
                                 jobId = jobItem.id,
-                                url = jobItem.sourceUrl
+                                url = jobItem.sourceUrl,
+                                screenshotPath = ""
                             ))
                         }
 

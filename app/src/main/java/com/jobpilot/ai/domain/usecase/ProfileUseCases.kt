@@ -17,11 +17,11 @@ class GetProfileUseCase @Inject constructor(
 class UpdateProfileUseCase @Inject constructor(
     private val repository: ProfileRepository
 ) {
-    operator fun invoke(profile: Profile) = repository.updateProfile(profile)
+    operator suspend fun invoke(profile: Profile) = repository.updateProfile(profile)
 }
 
 class UploadResumeUseCase @Inject constructor(
     private val repository: ProfileRepository
 ) {
-    operator fun invoke(filePath: String, fileName: String): String = repository.uploadResume(filePath, fileName)
+    operator suspend fun invoke(filePath: String, fileName: String): String = repository.uploadResume(filePath, fileName)
 }

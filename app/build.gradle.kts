@@ -80,9 +80,15 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.8.2")
 
     // Hilt DI - use KAPT
+    
+    // Hilt DI - use KAPT
     implementation("com.google.dagger:hilt-android:$hiltVersion")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
     kapt("com.google.dagger:hilt-compiler:$hiltVersion")
+
+    // Hilt WorkManager Integration
+    implementation("androidx.hilt:hilt-work:1.2.0")
+    kapt("androidx.hilt:hilt-compiler:1.2.0")
 
     // Room Database - use KAPT
     implementation("androidx.room:room-runtime:$roomVersion")
@@ -112,6 +118,8 @@ dependencies {
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-core")
+    implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.compose.material3:material3-window-size-class")
     // Material Components for View-based themes (Material 3)
     implementation("com.google.android.material:material:$materialVersion")
@@ -144,3 +152,5 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling:1.5.4")
     debugImplementation("androidx.compose.ui:ui-test-manifest:1.5.4")
 }
+
+

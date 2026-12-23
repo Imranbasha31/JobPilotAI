@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.interaction.clickable
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Chip
@@ -332,13 +333,19 @@ fun JobCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Chip(
-                        modifier = Modifier.height(28.dp),
-                        onClick = { /* Open job URL */ },
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    Box(
+                        modifier = Modifier
+                            .height(28.dp)
+                            .padding(horizontal = 12.dp)
+                            .background(
+                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                shape = RoundedCornerShape(14.dp)
+                            )
+                            .fillMaxWidth()
+                            .clickable { /* Open job URL */ },
+                        contentAlignment = Alignment.Center
                     ) {
-                        Text(job.source.capitalize(), fontSize = 11.sp)
+                        Text(job.source.capitalize(), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             )

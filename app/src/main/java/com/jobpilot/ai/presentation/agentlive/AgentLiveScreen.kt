@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,7 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.material3.icons.Icons
+import androidx.compose.material.icons.Icons
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.text.font.FontFamily
@@ -59,8 +60,8 @@ fun AgentLiveScreen(viewModel: AgentLiveViewModel = viewModel()) {
     val isRunning by viewModel.isRunning.collectAsState()
     val logs by viewModel.logs.collectAsState()
     val currentUrl by viewModel.currentUrl.collectAsState()
-    val showLogs by remember { mutableStateOf(false) }
-    val webViewManager by remember { viewModel.getWebViewManager() }
+    var showLogs by remember { mutableStateOf(false) }
+    val webViewManager = remember { viewModel.getWebViewManager() }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -227,7 +228,7 @@ fun WebViewPlaceholder(url: String, isLoading: Boolean) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 androidx.compose.material3.Icon(
-                    imageVector = Icons.Default.Laptop,
+                    imageVector = Icons.Filled.Laptop,
                     contentDescription = "Browser",
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(64.dp)
@@ -371,7 +372,7 @@ fun ControlBar(
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.Pause, contentDescription = "Pause")
+                        Icon(Icons.Filled.Pause, contentDescription = "Pause")
                         androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
                         Text("Pause")
                     }
@@ -389,7 +390,7 @@ fun ControlBar(
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.PlayArrow, contentDescription = "Resume")
+                        Icon(Icons.Filled.PlayArrow, contentDescription = "Resume")
                         androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
                         Text("Resume")
                     }
@@ -408,7 +409,7 @@ fun ControlBar(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Edit, contentDescription = "Take Control")
+                    Icon(Icons.Filled.Edit, contentDescription = "Take Control")
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
                     Text("Control")
                 }
@@ -426,7 +427,7 @@ fun ControlBar(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Stop, contentDescription = "Stop")
+                    Icon(Icons.Filled.Stop, contentDescription = "Stop")
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
                     Text("Stop")
                 }

@@ -11,13 +11,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.Chip
-import androidx.compose.material3.ChipDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -25,8 +26,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.icons.Icons
-import androidx.compose.material3.icons.filled.FilterList
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -112,25 +113,25 @@ fun StatsRow(stats: ApplicationStats) {
             title = "Applied",
             count = stats.applied,
             color = Color(0xFF3B82F6),
-            icon = Icons.Default.Send
+            icon = Icons.Filled.Send
         )
         StatCard(
             title = "Interview",
             count = stats.interview,
             color = Color(0xFF8B5CF6),
-            icon = Icons.Default.Event
+            icon = Icons.Filled.Event
         )
         StatCard(
             title = "Rejected",
             count = stats.rejected,
             color = Color.Red,
-            icon = Icons.Default.Close
+            icon = Icons.Filled.Close
         )
         StatCard(
             title = "Pending",
             count = stats.pending,
             color = Color(0xFFF59E0B),
-            icon = Icons.Default.HourglassEmpty
+            icon = Icons.Filled.HourglassEmpty
         )
     }
 }
@@ -186,35 +187,36 @@ fun StatusTabs(
     ) {
         tabs.forEach { (status, count) ->
             val isSelected = selectedStatus == status
-            Chip(
+            FilterChip(
                 selected = isSelected,
                 onClick = { onStatusClick(status) },
                 modifier = Modifier.weight(1f, fill = false),
-                colors = ChipDefaults.chipColors(
+                label = {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(text = status, fontSize = 13.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal)
+                        if (count > 0) {
+                            Box(
+                                modifier = Modifier
+                                    .background(
+                                        color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.3f) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
+                                        shape = RoundedCornerShape(10.dp)
+                                    )
+                                    .padding(horizontal = 6.dp, vertical = 2.dp)
+                            ) {
+                                Text(text = count.toString(), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                },
+                colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                     selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(text = status, fontSize = 13.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal)
-                    if (count > 0) {
-                        Box(
-                            modifier = Modifier
-                                .background(
-                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.3f) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
-                                    shape = RoundedCornerShape(10.dp)
-                                )
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
-                        ) {
-                            Text(text = count.toString(), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
             }
         }
     }
@@ -261,7 +263,7 @@ fun ApplicationCard(
                     modifier = Modifier
                         .padding(8.dp)
                         .background(
-                            color = statusColor,
+                            color = Color(statusColor),
                             shape = RoundedCornerShape(20.dp)
                         )
                         .padding(horizontal = 12.dp, vertical = 4.dp)
@@ -284,22 +286,22 @@ fun ApplicationCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 DetailItem(
-                    icon = Icons.Default.LocationOn,
+                    icon = Icons.Filled.LocationOn,
                     text = application.location
                 )
                 DetailItem(
-                    icon = Icons.Default.CalendarToday,
+                    icon = Icons.Filled.CalendarToday,
                     text = java.text.SimpleDateFormat("MMM dd, yyyy", java.util.Locale.getDefault()).format(java.util.Date(application.appliedDate))
                 )
                 if (application.matchScore > 0) {
                     DetailItem(
-                        icon = Icons.Default.Psychology,
+                        icon = Icons.Filled.Psychology,
                         text = "${application.matchScore}% match"
                     )
                 }
                 if (application.workdayJobId.isNotBlank()) {
                     DetailItem(
-                        icon = Icons.Default.Badge,
+                        icon = Icons.Filled.Badge,
                         text = "Workday: ${application.workdayJobId}"
                     )
                 }
@@ -314,15 +316,16 @@ fun ApplicationCard(
                 ) {
                     listOf("APPLIED", "INTERVIEW", "REJECTED").forEach { status ->
                         val isCurrent = application.status == status
-                        Chip(
+                        FilterChip(
                             selected = isCurrent,
                             onClick = { onStatusChange(status) },
                             modifier = Modifier.weight(1f, fill = false),
-                            colors = ChipDefaults.chipColors(
+                            label = { Text(status, fontSize = 12.sp) },
+                            colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = statusColor,
                                 selectedContentColor = Color.White
                             )
-                        ) { Text(status, fontSize = 12.sp) }
+                        )
                     }
                 }
             }

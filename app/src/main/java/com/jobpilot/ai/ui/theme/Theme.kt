@@ -75,10 +75,3 @@ fun JobPilotAITheme(
     )
 }
 
-object Typography {
-    // Using Material3 defaults
-}
-
-object Shapes {
-    // Using Material3 defaults
-}

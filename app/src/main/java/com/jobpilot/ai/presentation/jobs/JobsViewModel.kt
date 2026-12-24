@@ -57,9 +57,8 @@ class JobsViewModel(
     fun searchJobs(keywords: List<String>, locations: List<String>, sources: List<String>) {
         _isLoading.value = true
         viewModelScope.launch {
-            searchJobsUseCase(keywords, locations, sources).collect { count ->
-                _isLoading.value = false
-            }
+            searchJobsUseCase(keywords, locations, sources)
+            _isLoading.value = false
         }
     }
 
@@ -114,15 +113,15 @@ class JobsViewModel(
 
     fun toggleSaveJob(job: Job) {
         val newSavedState = !job.isSaved
-        saveJobUseCase(job.id, newSavedState)
+        viewModelScope.launch { saveJobUseCase(job.id, newSavedState) }
     }
 
     fun applyToJob(job: Job) {
         val applicationId = "app_${System.currentTimeMillis()}"
-        applyToJobUseCase(job.id, applicationId, "APPLIED")
+        viewModelScope.launch { applyToJobUseCase(job.id, applicationId, "APPLIED") }
     }
 
-    fun scoreJob(job: Job, profile: com.jobpilot.ai.domain.model.Profile): Int {
+    suspend fun scoreJob(job: Job, profile: com.jobpilot.ai.domain.model.Profile): Int {
         return scoreJobMatchUseCase(job, profile)
     }
 

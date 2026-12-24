@@ -17,13 +17,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.Chip
-import androidx.compose.material3.ChipDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,10 +33,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.icons.Icons
-import androidx.compose.material3.icons.filed.Add
-import androidx.compose.material3.icons.filed.Edit
-import androidx.compose.material3.icons.filed.Save
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -147,7 +148,7 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
                         ProjectsEditor(
                             projects = profile.projects,
                             onAdd = { viewModel.addProject(it) },
-                            onRemove = { viewModel.removeProject(it.name) }
+                            onRemove = { viewModel.removeProject(it) }
                         )
                     }
 
@@ -182,7 +183,7 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
                                     horizontalArrangement = Arrangement.Center,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Icon(Icons.Default.Add, contentDescription = "Add")
+                                    Icon(Icons.Filled.Add, contentDescription = "Add")
                                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
                                     Text("Upload Resume (PDF)")
                                 }
@@ -303,21 +304,23 @@ fun SkillsEditor(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(skills) { skill ->
-                Chip(
+                FilterChip(
+                    selected = false,
                     onClick = { onRemove(skill) },
-                    colors = ChipDefaults.chipColors(
+                    label = {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(text = skill, fontSize = 13.sp)
+                            Icon(Icons.Filled.Close, contentDescription = "Remove", modifier = Modifier.size(16.dp))
+                        }
+                    },
+                    colors = FilterChipDefaults.filterChipColors(
                         containerColor = MaterialTheme.colorScheme.primaryContainer,
                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                     )
-                ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(text = skill, fontSize = 13.sp)
-                        Icon(Icons.Default.Close, contentDescription = "Remove", modifier = Modifier.size(16.dp))
-                    }
-                }
+                )
             }
         }
     }
@@ -344,7 +347,7 @@ fun ProjectsEditor(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Add")
+                Icon(Icons.Filled.Add, contentDescription = "Add")
                 androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
                 Text("Add Project")
             }
@@ -483,16 +486,17 @@ fun SitesEditor(
     ) {
         items(allSites) { site ->
             val enabled = site in sites
-            Chip(
+            FilterChip(
                 selected = enabled,
                 onClick = { 
                     if (enabled) onChange(sites.filter { it != site }) else onChange(sites + site) 
                 },
-                colors = ChipDefaults.chipColors(
+                label = { Text(site.capitalize(), fontSize = 13.sp) },
+                colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                     selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
-            ) { Text(site.capitalize(), fontSize = 13.sp) }
+            )
         }
     }
 }

@@ -14,11 +14,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.interaction.clickable
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.Chip
-import androidx.compose.material3.ChipDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -30,15 +30,16 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.ui.text.TextOverflow
-import androidx.compose.material3.icons.Icons
-import androidx.compose.material3.icons.filled.FilterList
-import androidx.compose.material3.icons.filled.Search
-import androidx.compose.material3.icons.filled.Bookmark
-import androidx.compose.material3.icons.outlined.Bookmark as BookmarkOutlined
-import androidx.compose.material3.icons.filled.Send
-import androidx.compose.material3.icons.filled.LocationOn
-import androidx.compose.material3.icons.filled.Business
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.outlined.Bookmark as BookmarkOutlined
+import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Business
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -86,7 +87,7 @@ fun JobsScreen(viewModel: JobsViewModel = viewModel()) {
                 ),
                 actions = {
                     IconButton(onClick = { showFilters = !showFilters }) {
-                        Icon(Icons.Default.FilterList, contentDescription = "Filters")
+                        Icon(Icons.Filled.FilterList, contentDescription = "Filters")
                     }
                 }
             )
@@ -105,7 +106,7 @@ fun JobsScreen(viewModel: JobsViewModel = viewModel()) {
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Search, contentDescription = "Search", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(Icons.Filled.Search, contentDescription = "Search", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
                     TextField(
                         value = query,
@@ -185,19 +186,25 @@ fun FilterChips(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text("Source:", fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                Chip(
+                FilterChip(
                     selected = selectedSource == null,
                     onClick = { onSourceChange(null) },
-                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                ) { Text("All") }
-                listOf("naukri", "indeed", "linkedin", "workday", "foundit").forEach { source ->
-                    Chip(
-                        selected = selectedSource == source,
-                        onClick = { onSourceChange(source) },
+                    label = { Text("All") },
+                    colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                         selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    ) { Text(source.capitalize()) }
+                    )
+                )
+                listOf("naukri", "indeed", "linkedin", "workday", "foundit").forEach { source ->
+                    FilterChip(
+                        selected = selectedSource == source,
+                        onClick = { onSourceChange(source) },
+                        label = { Text(source.capitalize()) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    )
                 }
             }
             
@@ -289,10 +296,10 @@ fun JobCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Default.LocationOn, contentDescription = "Location", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Filled.LocationOn, contentDescription = "Location", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                         Text(job.location, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
-                        Icon(Icons.Default.Business, contentDescription = "Work mode", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Filled.Business, contentDescription = "Work mode", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                         Text(job.workModeDisplay, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -378,7 +385,7 @@ fun JobCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            imageVector = if (job.isSaved) Icons.Default.Bookmark else Icons.Outlined.Bookmark,
+                            imageVector = if (job.isSaved) Icons.Filled.Bookmark else Icons.Outlined.Bookmark,
                             contentDescription = if (job.isSaved) "Saved" else "Save"
                         )
                         androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(4.dp))

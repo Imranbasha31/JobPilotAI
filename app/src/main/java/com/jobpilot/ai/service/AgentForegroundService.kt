@@ -19,6 +19,7 @@ import com.jobpilot.ai.domain.model.Job
 import com.jobpilot.ai.domain.model.Profile
 import com.jobpilot.ai.util.AgentController
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job as CoroutineJob
 import kotlinx.coroutines.launch
@@ -204,7 +205,7 @@ class AgentForegroundService : LifecycleService() {
         )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_launcher)
             .setContentTitle(getString(R.string.notification_channel_agent))
             .setContentText(getString(R.string.notification_agent_text, appliedCount, totalJobs - appliedCount))
             .setContentIntent(pendingIntent)
@@ -218,10 +219,10 @@ class AgentForegroundService : LifecycleService() {
     }
 
     override fun onDestroy() {
-        scope.cancel()
+        scope.coroutineContext.cancel()
         wakeLock?.release()
         super.onDestroy()
     }
 
-    override fun onBind(intent: Intent?): IBinder? = null
+    override fun onBind(intent: Intent): IBinder? = null
 }

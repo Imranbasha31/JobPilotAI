@@ -75,7 +75,7 @@ class TrackerViewModel(
     }
 
     fun updateApplicationStatus(application: Application, newStatus: String, interviewDate: Long = 0, interviewDetails: String = "") {
-        updateApplicationStatusUseCase(application.id, newStatus, interviewDate, interviewDetails)
+        viewModelScope.launch { updateApplicationStatusUseCase(application.id, newStatus, interviewDate, interviewDetails) }
     }
 
     fun selectApplication(application: Application) {

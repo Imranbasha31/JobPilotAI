@@ -2,6 +2,7 @@ package com.jobpilot.ai.service
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.net.Uri
@@ -664,6 +665,13 @@ class AgentWebViewManager(
         delay(AntiDetectionUtil.getRandomDelay(500, 1500))
     }
 
+    private suspend fun scrollPage() {
+        val amount = AntiDetectionUtil.getRandomScrollAmount()
+        val direction = if (Math.random() > 0.5) 1 else -1
+        evalJs("window.scrollBy(0, ${amount * direction});")
+        delay(AntiDetectionUtil.getRandomDelay(500, 1500))
+    }
+
     private suspend fun simulateTypo(originalValue: String) {
         if (originalValue.length < 3) return
         
@@ -816,7 +824,11 @@ class AgentWebViewManager(
         }
     }
     
-    fun enqueueAction(actionJson: JSONObject): Boolean = actionQueue.trySend(ActionTask(actionJson, suspendCancellableCoroutine { cont -> }))
+    suspend fun enqueueAction(actionJson: JSONObject): Boolean =
+        suspendCancellableCoroutine { cont ->
+            val sent = actionQueue.trySend(ActionTask(actionJson, cont))
+            if (!sent) cont.resume(false)
+        }
 
     // ========================================================================
     // JS EVALUATION HELPER

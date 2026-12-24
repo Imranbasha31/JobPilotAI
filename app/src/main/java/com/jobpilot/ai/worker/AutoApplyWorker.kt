@@ -12,10 +12,10 @@ import com.jobpilot.ai.domain.model.AutoApplyConfig
 import com.jobpilot.ai.domain.usecase.GetJobsUseCase
 import com.jobpilot.ai.domain.usecase.GetProfileUseCase
 import com.jobpilot.ai.domain.usecase.StartAutoApplyUseCase
-import dagger.hilt.android.worker.HiltWorkerFactory
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 
@@ -35,7 +35,6 @@ class AutoApplyWorker @Inject constructor(
 ) : CoroutineWorker(context, params) {
 
     companion object {
-        fun createFactory(): HiltWorkerFactory = HiltWorkerFactory()
         private const val WORK_NAME = "auto_apply_work"
         private const val INTERVAL_HOURS = 4L
 

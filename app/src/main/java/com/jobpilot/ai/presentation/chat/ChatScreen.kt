@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -40,7 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.material3.icons.Icons
+import androidx.compose.material.icons.Icons
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -105,7 +106,7 @@ fun ChatScreen(
                 actions = {
                     IconButton(onClick = { onNavigateToAgentLive() }) {
                         Icon(
-                            imageVector = Icons.Default.RemoveRedEye,
+                            imageVector = Icons.Filled.RemoveRedEye,
                             contentDescription = "Watch Agent",
                             tint = MaterialTheme.colorScheme.primary
                         )
@@ -163,16 +164,16 @@ fun MessageBubble(message: ChatMessage) {
     val isUser = message.isUser
     val (bgColor, textColor, alignment) = when (message.type) {
         MessageType.SYSTEM -> {
-            MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer to Alignment.CenterHorizontally
+            Triple(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer, Alignment.CenterHorizontally)
         }
         MessageType.AGENT_LOG -> {
-            MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer to Alignment.Start
+            Triple(MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer, Alignment.Start)
         }
         else -> {
             if (isUser) {
-                MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary to Alignment.End
+                Triple(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary, Alignment.End)
             } else {
-                MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant to Alignment.Start
+                Triple(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant, Alignment.Start)
             }
         }
     }
@@ -304,7 +305,7 @@ fun InputBar(
         ) {
             IconButton(onClick = onAttachClick) {
                 Icon(
-                    imageVector = Icons.Default.AttachFile,
+                    imageVector = Icons.Filled.AttachFile,
                     contentDescription = "Attach",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -330,7 +331,7 @@ fun InputBar(
             
             IconButton(onClick = onMicClick) {
                 Icon(
-                    imageVector = Icons.Default.Mic,
+                    imageVector = Icons.Filled.Mic,
                     contentDescription = "Voice",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -344,7 +345,7 @@ fun InputBar(
                 )
             ) {
                 Icon(
-                    imageVector = Icons.Default.Send,
+                    imageVector = Icons.Filled.Send,
                     contentDescription = "Send",
                     tint = MaterialTheme.colorScheme.onPrimary
                 )

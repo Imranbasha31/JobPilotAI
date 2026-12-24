@@ -85,7 +85,7 @@ class AutoApplyWorker @Inject constructor(
                 }
 
                 // Search for jobs
-                val jobs = jobsUseCase.searchJobs(profile.targetRole)
+                val jobs = jobsUseCase.searchJobs(profile.targetRole).first()
 
                 // Filter by match score
                 val eligibleJobs = jobs.filter {

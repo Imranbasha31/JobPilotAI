@@ -2,6 +2,7 @@ package com.jobpilot.ai.presentation.chat
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,7 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material3.icons.Icons
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -91,7 +92,7 @@ fun ChatScreen(
                             androidx.compose.foundation.Canvas(modifier = Modifier.size(8.dp)) {
                                 drawCircle(
                                     color = Color.Green,
-                                    radius = 4.dp.toPx()
+                                    radius = 4f
                                 )
                             }
                         }
@@ -104,7 +105,7 @@ fun ChatScreen(
                 actions = {
                     IconButton(onClick = { onNavigateToAgentLive() }) {
                         Icon(
-                            imageVector = androidx.compose.ui.graphics.vector.ImageVector.Default,
+                            imageVector = Icons.Default.RemoveRedEye,
                             contentDescription = "Watch Agent",
                             tint = MaterialTheme.colorScheme.primary
                         )
@@ -303,7 +304,7 @@ fun InputBar(
         ) {
             IconButton(onClick = onAttachClick) {
                 Icon(
-                    imageVector = androidx.compose.ui.graphics.vector.ImageVector.Default,
+                    imageVector = Icons.Default.AttachFile,
                     contentDescription = "Attach",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -317,7 +318,7 @@ fun InputBar(
                     .padding(horizontal = 8.dp),
                 placeholder = { Text("Message JobPilot…") },
                 singleLine = true,
-                keyboardActions = androidx.compose.ui.text.input.KeyboardActions(
+                keyboardActions = KeyboardActions(
                     onDone = { onSend(text) }
                 ),
                 colors = androidx.compose.material3.TextFieldDefaults.textFieldColors(
@@ -329,7 +330,7 @@ fun InputBar(
             
             IconButton(onClick = onMicClick) {
                 Icon(
-                    imageVector = androidx.compose.ui.graphics.vector.ImageVector.Default,
+                    imageVector = Icons.Default.Mic,
                     contentDescription = "Voice",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -343,7 +344,7 @@ fun InputBar(
                 )
             ) {
                 Icon(
-                    imageVector = androidx.compose.ui.graphics.vector.ImageVector.Default,
+                    imageVector = Icons.Default.Send,
                     contentDescription = "Send",
                     tint = MaterialTheme.colorScheme.onPrimary
                 )

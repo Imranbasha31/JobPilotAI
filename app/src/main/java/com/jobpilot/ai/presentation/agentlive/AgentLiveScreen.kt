@@ -37,7 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material3.icons.Icons
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.text.font.FontFamily
@@ -227,7 +227,7 @@ fun WebViewPlaceholder(url: String, isLoading: Boolean) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 androidx.compose.material3.Icon(
-                    imageVector = androidx.compose.ui.graphics.vector.ImageVector.Default,
+                    imageVector = Icons.Default.Laptop,
                     contentDescription = "Browser",
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(64.dp)
@@ -303,7 +303,7 @@ fun LogEntry(log: AgentLog) {
                 Text(
                     text = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date(log.timestamp)),
                     fontSize = 10.sp,
-                    color = Color.Gray
+                    color = Color(0xFF94A3B8)
                 )
             }
             
@@ -320,7 +320,7 @@ fun LogEntry(log: AgentLog) {
                 Text(
                     text = "Job: ${log.jobId}",
                     fontSize = 10.sp,
-                    color = Color.Gray
+                    color = Color(0xFF94A3B8)
                 )
             }
         }
@@ -371,7 +371,7 @@ fun ControlBar(
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(androidx.compose.ui.graphics.vector.ImageVector.Default, contentDescription = "Pause")
+                        Icon(Icons.Default.Pause, contentDescription = "Pause")
                         androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
                         Text("Pause")
                     }
@@ -389,7 +389,7 @@ fun ControlBar(
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(androidx.compose.ui.graphics.vector.ImageVector.Default, contentDescription = "Resume")
+                        Icon(Icons.Default.PlayArrow, contentDescription = "Resume")
                         androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
                         Text("Resume")
                     }
@@ -408,7 +408,7 @@ fun ControlBar(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(androidx.compose.ui.graphics.vector.ImageVector.Default, contentDescription = "Take Control")
+                    Icon(Icons.Default.Edit, contentDescription = "Take Control")
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
                     Text("Control")
                 }
@@ -426,7 +426,7 @@ fun ControlBar(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(androidx.compose.ui.graphics.vector.ImageVector.Default, contentDescription = "Stop")
+                    Icon(Icons.Default.Stop, contentDescription = "Stop")
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
                     Text("Stop")
                 }

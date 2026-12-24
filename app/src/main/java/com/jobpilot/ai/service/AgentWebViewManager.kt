@@ -17,7 +17,7 @@ import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import com.jobpilot.ai.data.local.LearnedSelectorDao
+import com.jobpilot.ai.data.local.dao.LearnedSelectorDao
 import com.jobpilot.ai.data.local.entity.LearnedSelectorEntity
 import com.jobpilot.ai.util.AntiDetectionUtil
 import kotlinx.coroutines.*
@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.update
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Self-Healing AgentWebViewManager with Anti-Detection

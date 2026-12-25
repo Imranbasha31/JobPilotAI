@@ -1,6 +1,7 @@
 package com.jobpilot.ai.di
 
 import androidx.lifecycle.ViewModelProvider
+import com.jobpilot.ai.data.repository.AiProviderRepository
 import com.jobpilot.ai.domain.usecase.ApplyToJobUseCase
 import com.jobpilot.ai.domain.usecase.GetApplicationStatsUseCase
 import com.jobpilot.ai.domain.usecase.GetApplicationsUseCase
@@ -9,17 +10,16 @@ import com.jobpilot.ai.domain.usecase.GetProfileUseCase
 import com.jobpilot.ai.domain.usecase.ScoreJobMatchUseCase
 import com.jobpilot.ai.domain.usecase.SearchJobsUseCase
 import com.jobpilot.ai.domain.usecase.SaveJobUseCase
-import com.jobpilot.ai.domain.usecase.StartAutoApplyUseCase
 import com.jobpilot.ai.domain.usecase.UpdateApplicationStatusUseCase
 import com.jobpilot.ai.domain.usecase.UploadResumeUseCase
 import com.jobpilot.ai.domain.usecase.GetAgentLogsUseCase
-import com.jobpilot.ai.domain.usecase.LogAgentActionUseCase
 import com.jobpilot.ai.presentation.agentlive.AgentLiveViewModel
+import com.jobpilot.ai.presentation.apiconfig.AiConnectionsViewModel
 import com.jobpilot.ai.presentation.chat.ChatViewModel
 import com.jobpilot.ai.presentation.jobs.JobsViewModel
 import com.jobpilot.ai.presentation.profile.ProfileViewModel
 import com.jobpilot.ai.presentation.tracker.TrackerViewModel
-import com.jobpilot.ai.service.AgentWebViewManager
+import com.jobpilot.ai.service.AgentSessionManager
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -35,13 +35,14 @@ object ViewModelModule {
     @Singleton
     @Named("chat")
     fun provideChatViewModelFactory(
-        startAutoApplyUseCase: StartAutoApplyUseCase,
-        getProfileUseCase: GetProfileUseCase
+        agentSessionManager: AgentSessionManager,
+        getProfileUseCase: GetProfileUseCase,
+        aiProviderRepository: AiProviderRepository
     ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
             if (modelClass == ChatViewModel::class.java) {
-                return ChatViewModel(startAutoApplyUseCase, getProfileUseCase) as T
+                return ChatViewModel(agentSessionManager, getProfileUseCase, aiProviderRepository) as T
             }
             throw IllegalArgumentException("Unknown ViewModel class: $modelClass")
         }
@@ -51,15 +52,14 @@ object ViewModelModule {
     @Singleton
     @Named("agent_live")
     fun provideAgentLiveViewModelFactory(
-        startAutoApplyUseCase: StartAutoApplyUseCase,
+        agentSessionManager: AgentSessionManager,
         getAgentLogsUseCase: GetAgentLogsUseCase,
-        logAgentActionUseCase: LogAgentActionUseCase,
-        webViewManager: AgentWebViewManager
+        getProfileUseCase: GetProfileUseCase
     ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
             if (modelClass == AgentLiveViewModel::class.java) {
-                return AgentLiveViewModel(startAutoApplyUseCase, getAgentLogsUseCase, logAgentActionUseCase, webViewManager) as T
+                return AgentLiveViewModel(agentSessionManager, getAgentLogsUseCase, getProfileUseCase) as T
             }
             throw IllegalArgumentException("Unknown ViewModel class: $modelClass")
         }
@@ -127,6 +127,21 @@ object ViewModelModule {
                     updateProfileUseCase,
                     uploadResumeUseCase
                 ) as T
+            }
+            throw IllegalArgumentException("Unknown ViewModel class: $modelClass")
+        }
+    }
+
+    @Provides
+    @Singleton
+    @Named("ai_connections")
+    fun provideAiConnectionsViewModelFactory(
+        aiProviderRepository: AiProviderRepository
+    ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+            if (modelClass == AiConnectionsViewModel::class.java) {
+                return AiConnectionsViewModel(aiProviderRepository) as T
             }
             throw IllegalArgumentException("Unknown ViewModel class: $modelClass")
         }

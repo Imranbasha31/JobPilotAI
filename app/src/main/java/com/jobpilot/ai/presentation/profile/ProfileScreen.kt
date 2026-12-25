@@ -61,7 +61,10 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
+fun ProfileScreen(
+    viewModel: ProfileViewModel = viewModel(),
+    onOpenAiConnections: () -> Unit = {}
+) {
     val profile by viewModel.profile.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val isSaving by viewModel.isSaving.collectAsState()
@@ -116,6 +119,22 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
+                    // Custom AI API Connections Card
+                    SectionCard(title = "AI API Connections") {
+                        Text(
+                            text = "Configure OpenAI, Anthropic, Google Gemini, OpenRouter, NVIDIA NIM, Groq, or custom endpoints with Android Keystore encryption.",
+                            fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(10.dp))
+                        Button(
+                            onClick = onOpenAiConnections,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Manage AI API Providers & Fallback")
+                        }
+                    }
+
                     // Personal Info Section
                     SectionCard(title = "Personal Information") {
                         EditableField("Full Name", profile.fullName) { viewModel.updatePersonalInfo(it, profile.targetRole, profile.preferredLocation, profile.openToRemote, profile.openToHybrid, profile.openToOnSite, profile.openToRelocate, profile.education, profile.training, profile.experienceYears, profile.relevantExperienceYears, profile.availability) }

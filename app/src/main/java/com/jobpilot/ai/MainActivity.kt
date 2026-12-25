@@ -30,6 +30,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.jobpilot.ai.domain.model.Profile
 import com.jobpilot.ai.presentation.agentlive.AgentLiveScreen
+import com.jobpilot.ai.presentation.apiconfig.AiConnectionsScreen
+import com.jobpilot.ai.presentation.apiconfig.AiConnectionsViewModel
 import com.jobpilot.ai.presentation.chat.ChatScreen
 import com.jobpilot.ai.presentation.jobs.JobsScreen
 import com.jobpilot.ai.presentation.profile.ProfileScreen
@@ -64,6 +66,10 @@ class MainActivity : ComponentActivity() {
     @Named("profile")
     lateinit var profileViewModelFactory: ViewModelProvider.Factory
 
+    @Inject
+    @Named("ai_connections")
+    lateinit var aiConnectionsViewModelFactory: ViewModelProvider.Factory
+
     private val chatViewModel: com.jobpilot.ai.presentation.chat.ChatViewModel by lazy {
         ViewModelProvider(this, chatViewModelFactory)[com.jobpilot.ai.presentation.chat.ChatViewModel::class.java]
     }
@@ -84,6 +90,10 @@ class MainActivity : ComponentActivity() {
         ViewModelProvider(this, profileViewModelFactory)[com.jobpilot.ai.presentation.profile.ProfileViewModel::class.java]
     }
 
+    private val aiConnectionsViewModel: AiConnectionsViewModel by lazy {
+        ViewModelProvider(this, aiConnectionsViewModelFactory)[AiConnectionsViewModel::class.java]
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -96,7 +106,9 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     containerColor = MaterialTheme.colorScheme.background,
                     bottomBar = {
-                        BottomNavigationBar(navController, currentRoute)
+                        if (currentRoute != "ai_connections") {
+                            BottomNavigationBar(navController, currentRoute)
+                        }
                     }
                 ) { innerPadding ->
                     NavHost(
@@ -122,7 +134,16 @@ class MainActivity : ComponentActivity() {
                             TrackerScreen(viewModel = trackerViewModel)
                         }
                         composable("profile") {
-                            ProfileScreen(viewModel = profileViewModel)
+                            ProfileScreen(
+                                viewModel = profileViewModel,
+                                onOpenAiConnections = { navController.navigate("ai_connections") }
+                            )
+                        }
+                        composable("ai_connections") {
+                            AiConnectionsScreen(
+                                viewModel = aiConnectionsViewModel,
+                                onBack = { navController.popBackStack() }
+                            )
                         }
                     }
                 }

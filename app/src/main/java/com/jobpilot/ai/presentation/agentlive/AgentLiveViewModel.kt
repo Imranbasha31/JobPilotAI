@@ -1,118 +1,98 @@
 package com.jobpilot.ai.presentation.agentlive
 
+import android.content.Context
+import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jobpilot.ai.domain.model.AgentLog
+import com.jobpilot.ai.domain.model.AgentSessionState
 import com.jobpilot.ai.domain.model.AutoApplyConfig
-import com.jobpilot.ai.domain.model.Job
-import com.jobpilot.ai.domain.model.Profile
 import com.jobpilot.ai.domain.usecase.GetAgentLogsUseCase
-import com.jobpilot.ai.domain.usecase.LogAgentActionUseCase
-import com.jobpilot.ai.domain.usecase.StartAutoApplyUseCase
+import com.jobpilot.ai.domain.usecase.GetProfileUseCase
+import com.jobpilot.ai.service.AgentForegroundService
+import com.jobpilot.ai.service.AgentSessionManager
 import com.jobpilot.ai.service.AgentWebViewManager
+import com.jobpilot.ai.worker.AutoApplyWorker
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class AgentLiveViewModel(
-    private val startAutoApplyUseCase: StartAutoApplyUseCase,
+    private val agentSessionManager: AgentSessionManager,
     private val getAgentLogsUseCase: GetAgentLogsUseCase,
-    private val logAgentActionUseCase: LogAgentActionUseCase,
-    private val webViewManager: AgentWebViewManager
+    private val getProfileUseCase: GetProfileUseCase
 ) : ViewModel() {
 
-    private val _status = MutableStateFlow("Idle")
-    val status = _status.asStateFlow()
-
-    private val _progress = MutableStateFlow(0)
-    val progress = _progress.asStateFlow()
-
-    private val _currentJob = MutableStateFlow("")
-    val currentJob = _currentJob.asStateFlow()
-
-    private val _isRunning = MutableStateFlow(false)
-    val isRunning = _isRunning.asStateFlow()
+    val sessionState: StateFlow<AgentSessionState> = agentSessionManager.state
 
     private val _logs = MutableStateFlow<List<AgentLog>>(emptyList())
     val logs = _logs.asStateFlow()
 
-    private val _currentUrl = MutableStateFlow("")
-    val currentUrl = _currentUrl.asStateFlow()
+    init {
+        loadRecentLogs(60)
+    }
 
-    fun startAutoApply(config: AutoApplyConfig, profile: Profile, jobs: List<Job>) {
-        _isRunning.value = true
-        _status.value = "Starting..."
-        _progress.value = 0
-
-        startAutoApplyUseCase.invoke(
-            config = config,
-            scope = viewModelScope,
-            onProgress = { current, total, jobName ->
-                _progress.value = (current * 100 / total.coerceAtLeast(1))
-                _currentJob.value = jobName
-                _status.value = "Applying to $jobName ($current/$total)"
-            },
-            onLog = { sessionId, action, details ->
-                val log = AgentLog(
-                    id = System.currentTimeMillis(),
-                    sessionId = sessionId,
-                    timestamp = System.currentTimeMillis(),
-                    action = action,
-                    details = details,
-                    status = "INFO",
-                    jobId = "",
-                    url = _currentUrl.value,
-                    screenshotPath = ""
+    fun startSession(context: Context? = null) {
+        viewModelScope.launch {
+            val profile = getProfileUseCase.getOnce()
+            val config = if (profile != null) {
+                AutoApplyConfig(
+                    maxApplications = profile.agentSettings.dailyLimit.coerceIn(20, 30),
+                    keywords = profile.targetRole.split("/", ",").map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { listOf("Java", "Spring Boot") },
+                    locations = profile.preferredLocation.split(",").map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { listOf("Chennai", "Remote") },
+                    minMatchScore = profile.agentSettings.minMatchScore,
+                    enabledSources = profile.agentSettings.enabledSites.ifEmpty { listOf("naukri", "indeed", "linkedin", "workday") },
+                    autoMode = profile.agentSettings.autoMode
                 )
-                viewModelScope.launch { logAgentActionUseCase(log) }
-                _logs.value = _logs.value + log
-            },
-            onComplete = { applied, failed ->
-                _isRunning.value = false
-                _status.value = if (applied > 0) "Completed: $applied applied, $failed failed" else "Completed with errors"
-                _progress.value = 100
+            } else {
+                AutoApplyConfig(maxApplications = 25)
             }
-        )
-    }
-
-    fun pauseAgent() {
-        // Implementation would call service pause
-        _status.value = "Paused"
-    }
-
-    fun resumeAgent() {
-        // Implementation would call service resume
-        _status.value = "Resuming..."
-    }
-
-    fun stopAgent() {
-        _isRunning.value = false
-        _status.value = "Stopped"
-        _progress.value = 0
-        _currentJob.value = ""
-    }
-
-    fun loadLogs(sessionId: String) {
-        viewModelScope.launch {
-            getAgentLogsUseCase.getLogsBySession(sessionId).collect { logs ->
-                _logs.value = logs
+            agentSessionManager.startSession(config)
+            context?.let { ctx ->
+                AutoApplyWorker.schedule(ctx)
+                try {
+                    val intent = Intent(ctx, AgentForegroundService::class.java).apply {
+                        action = AgentForegroundService.ACTION_START
+                    }
+                    ctx.startForegroundService(intent)
+                } catch (_: Exception) {
+                }
             }
         }
     }
 
-    fun loadRecentLogs(limit: Int = 50) {
-        viewModelScope.launch {
-            getAgentLogsUseCase.getRecentLogs(limit).collect { logs ->
-                _logs.value = logs
+    fun pauseAgent() = agentSessionManager.pauseSession()
+
+    fun resumeAgent() = agentSessionManager.resumeSession()
+
+    fun stopAgent(context: Context? = null) {
+        agentSessionManager.stopSession()
+        context?.let { ctx ->
+            try {
+                ctx.startService(Intent(ctx, AgentForegroundService::class.java).apply {
+                    action = AgentForegroundService.ACTION_STOP
+                })
+            } catch (_: Exception) {
             }
         }
     }
 
-    fun updateUrl(url: String) {
-        _currentUrl.value = url
+    fun takeManualControl() = agentSessionManager.takeManualControl()
+
+    fun returnControlToAgent() = agentSessionManager.returnControlToAgent()
+
+    fun skipIntervention() = agentSessionManager.skipCurrentIntervention()
+
+    fun retrySession() = agentSessionManager.retryLastSession()
+
+    fun loadRecentLogs(limit: Int = 60) {
+        viewModelScope.launch {
+            getAgentLogsUseCase.getRecentLogs(limit).collect { recent ->
+                _logs.value = recent
+            }
+        }
     }
 
-    fun getWebViewManager(): AgentWebViewManager {
-        return webViewManager
-    }
+    fun getWebViewManager(): AgentWebViewManager = agentSessionManager.webViewManager
 }

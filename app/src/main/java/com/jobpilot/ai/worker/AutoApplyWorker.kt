@@ -39,7 +39,7 @@ class AutoApplyWorker @AssistedInject constructor(
 
     companion object {
         private const val WORK_NAME = "auto_apply_work"
-        private const val INTERVAL_HOURS = 4L
+        private const val INTERVAL_HOURS = 6L
 
         fun schedule(context: Context) {
             val constraints = Constraints.Builder()
@@ -89,10 +89,11 @@ class AutoApplyWorker @AssistedInject constructor(
                 // Search for jobs
                 val jobs = jobsUseCase.searchJobs(profile.targetRole).first()
 
-                // Filter by match score
+                // Filter by match score (target 20-30 every 6 hours)
+                val targetLimit = profile.agentSettings.dailyLimit.coerceIn(20, 30)
                 val eligibleJobs = jobs.filter {
                     it.matchScore >= profile.agentSettings.minMatchScore
-                }.take(profile.agentSettings.dailyLimit)
+                }.take(targetLimit)
 
                 if (eligibleJobs.isEmpty()) {
                     return@withContext Result.success()
@@ -100,7 +101,7 @@ class AutoApplyWorker @AssistedInject constructor(
 
                 // Start auto-apply via use case
                 val config = AutoApplyConfig(
-                    maxApplications = profile.agentSettings.dailyLimit,
+                    maxApplications = targetLimit,
                     keywords = profile.targetRole.split(" "),
                     locations = listOf(profile.preferredLocation),
                     minMatchScore = profile.agentSettings.minMatchScore,

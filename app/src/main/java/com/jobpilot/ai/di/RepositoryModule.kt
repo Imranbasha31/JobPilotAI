@@ -10,6 +10,7 @@ import com.jobpilot.ai.data.remote.api.NimApiService
 import com.jobpilot.ai.data.remote.datasource.JobRemoteDataSource
 import com.jobpilot.ai.data.remote.datasource.NimRemoteDataSource
 import com.jobpilot.ai.data.repository.JobRepositoryImpl
+import com.jobpilot.ai.data.repository.AiProviderRepository
 import com.jobpilot.ai.data.repository.ProfileRepositoryImpl
 import com.jobpilot.ai.data.repository.ApplicationRepositoryImpl
 import com.jobpilot.ai.data.repository.AgentLogRepositoryImpl
@@ -45,9 +46,10 @@ object RepositoryModule {
     fun provideJobRepository(
         jobDao: JobDao,
         jobRemoteDataSource: JobRemoteDataSource,
-        nimRemoteDataSource: NimRemoteDataSource
+        nimRemoteDataSource: NimRemoteDataSource,
+        aiProviderRepository: AiProviderRepository
     ): JobRepository {
-        return JobRepositoryImpl(jobDao, jobRemoteDataSource, nimRemoteDataSource)
+        return JobRepositoryImpl(jobDao, jobRemoteDataSource, nimRemoteDataSource, aiProviderRepository)
     }
 
     @Provides

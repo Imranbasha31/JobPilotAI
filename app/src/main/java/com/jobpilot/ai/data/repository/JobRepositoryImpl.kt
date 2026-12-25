@@ -6,6 +6,7 @@ import com.jobpilot.ai.data.local.entity.createJobId
 import com.jobpilot.ai.data.remote.datasource.JobRemoteDataSource
 import com.jobpilot.ai.data.remote.datasource.NimRemoteDataSource
 import com.jobpilot.ai.data.remote.model.RemoteJob
+import com.jobpilot.ai.data.repository.AiProviderRepository
 import com.jobpilot.ai.domain.model.Job
 import com.jobpilot.ai.domain.model.Profile
 import com.jobpilot.ai.domain.repository.JobRepository
@@ -20,7 +21,8 @@ import javax.inject.Singleton
 class JobRepositoryImpl @Inject constructor(
     private val jobDao: JobDao,
     private val jobRemoteDataSource: JobRemoteDataSource,
-    private val nimRemoteDataSource: NimRemoteDataSource
+    private val nimRemoteDataSource: NimRemoteDataSource,
+    private val aiProviderRepository: AiProviderRepository
 ) : JobRepository {
 
     override fun getAllJobs(): Flow<List<Job>> = jobDao.getAllJobs().map { entities ->
@@ -103,27 +105,19 @@ class JobRepositoryImpl @Inject constructor(
     }
 
     override suspend fun scoreJobMatch(job: Job, profile: Profile): Int {
-        // Use AI to score the job match
+        // Use active AI provider (with fallback) to score the job match
         return withContext(Dispatchers.IO) {
             try {
                 val prompt = buildScoringPrompt(job, profile)
-                val request = com.jobpilot.ai.data.remote.model.NimChatRequest(
-                    messages = listOf(
-                        com.jobpilot.ai.data.remote.model.NimMessage("system", "You are an expert job matching AI. Score the job match from 0-100 based on how well the candidate profile matches the job requirements. Return ONLY the numeric score."),
-                        com.jobpilot.ai.data.remote.model.NimMessage("user", prompt)
-                    ),
+                val system = "You are an expert job matching AI. Score the job match from 0-100 based on how well the candidate profile matches the job requirements. Return ONLY the numeric score."
+                val aiResult = aiProviderRepository.generateWithFallback(
+                    systemPrompt = system,
+                    userPrompt = prompt,
                     temperature = 0.1f,
-                    max_tokens = 10
+                    maxTokens = 10
                 )
-                
-                val result = nimRemoteDataSource.chatCompletion(request)
-                when (result) {
-                    is NimRemoteDataSource.Result.Success -> {
-                        val content = result.data.choices.firstOrNull()?.message?.content?.trim() ?: "0"
-                        content.toIntOrNull() ?: calculateBasicMatchScore(job, profile)
-                    }
-                    is NimRemoteDataSource.Result.Failure -> calculateBasicMatchScore(job, profile)
-                }
+                aiResult.getOrNull()?.content?.filter { it.isDigit() }?.toIntOrNull()?.coerceIn(0, 100)
+                    ?: calculateBasicMatchScore(job, profile)
             } catch (e: Exception) {
                 calculateBasicMatchScore(job, profile)
             }

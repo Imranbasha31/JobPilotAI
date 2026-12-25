@@ -224,5 +224,5 @@ class AgentForegroundService : LifecycleService() {
         super.onDestroy()
     }
 
-    override fun onBind(intent: Intent?): IBinder? = null
+    override fun onBind(intent: Intent): IBinder? = super.onBind(intent)
 }

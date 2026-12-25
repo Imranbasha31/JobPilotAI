@@ -661,6 +661,11 @@ class AgentWebViewManager(
         delay(baseDelay)
     }
 
+    private suspend fun scrollPage(): Boolean {
+        randomScroll()
+        return true
+    }
+
     private suspend fun randomScroll() {
         val amount = AntiDetectionUtil.getRandomScrollAmount()
         val direction = if (Math.random() > 0.5) 1 else -1

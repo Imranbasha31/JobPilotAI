@@ -150,7 +150,7 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
                         ProjectsEditor(
                             projects = profile.projects,
                             onAdd = { viewModel.addProject(it) },
-                            onRemove = { viewModel.removeProject(it.name) }
+                            onRemove = { viewModel.removeProject(it) }
                         )
                     }
 

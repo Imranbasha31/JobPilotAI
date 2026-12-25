@@ -37,7 +37,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.outlined.Bookmark as BookmarkOutlined
+import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Business
@@ -388,7 +388,7 @@ fun JobCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            imageVector = if (job.isSaved) Icons.Default.Bookmark else BookmarkOutlined,
+                            imageVector = if (job.isSaved) Icons.Default.Bookmark else Icons.Outlined.Bookmark,
                             contentDescription = if (job.isSaved) "Saved" else "Save"
                         )
                         androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(4.dp))

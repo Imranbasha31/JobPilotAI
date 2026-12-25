@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,10 +23,10 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material.icons.Icons
@@ -33,8 +34,10 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -84,10 +87,17 @@ fun AgentLiveScreen(viewModel: AgentLiveViewModel = viewModel()) {
                     titleContentColor = MaterialTheme.colorScheme.onSurface
                 ),
                 actions = {
-                    IconButton(onClick = { showLogs = !showLogs }) {
+                    TextButton(onClick = { showLogs = !showLogs }) {
+                        Icon(
+                            imageVector = Icons.Default.Terminal,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = if (showLogs) "Hide Logs" else "Show Logs",
-                            fontSize = 14.sp
+                            text = if (showLogs) "Browser" else "Logs",
+                            fontSize = 14.sp,
+                            maxLines = 1
                         )
                     }
                 }
@@ -196,10 +206,17 @@ fun AgentWebView(
     currentUrl: String,
     isLoading: Boolean
 ) {
+    DisposableEffect(webViewManager) {
+        onDispose {
+            (webViewManager.webView.parent as? android.view.ViewGroup)?.removeView(webViewManager.webView)
+        }
+    }
+
     AndroidView(
         modifier = Modifier.fillMaxSize(),
-        factory = { ctx ->
+        factory = { _ ->
             val webView = webViewManager.webView
+            (webView.parent as? android.view.ViewGroup)?.removeView(webView)
             // Configure WebView for display
             webView.webViewClient = WebViewClient()
             if (currentUrl.isNotBlank()) {
@@ -367,75 +384,59 @@ fun ControlBar(
             if (isRunning) {
                 Button(
                     onClick = onPause,
-                    modifier = Modifier.weight(1f, fill = true),
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                 ) {
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(Icons.Default.Pause, contentDescription = "Pause")
-                        androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
-                        Text("Pause")
-                    }
+                    Icon(Icons.Default.Pause, contentDescription = "Pause", modifier = Modifier.size(18.dp))
+                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(4.dp))
+                    Text("Pause", maxLines = 1, fontSize = 13.sp)
                 }
             } else {
                 Button(
                     onClick = onResume,
-                    modifier = Modifier.weight(1f, fill = true),
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                         contentColor = MaterialTheme.colorScheme.onTertiaryContainer
                     )
                 ) {
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(Icons.Default.PlayArrow, contentDescription = "Resume")
-                        androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
-                        Text("Resume")
-                    }
+                    Icon(Icons.Default.PlayArrow, contentDescription = "Resume", modifier = Modifier.size(18.dp))
+                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(4.dp))
+                    Text("Resume", maxLines = 1, fontSize = 13.sp)
                 }
             }
 
             Button(
                 onClick = onTakeControl,
-                modifier = Modifier.weight(1f, fill = true),
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             ) {
-                Row(
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Default.TouchApp, contentDescription = "Take Control")
-                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
-                    Text("Control")
-                }
+                Icon(Icons.Default.TouchApp, contentDescription = "Take Control", modifier = Modifier.size(18.dp))
+                androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(4.dp))
+                Text("Control", maxLines = 1, fontSize = 13.sp)
             }
 
             Button(
                 onClick = onStop,
-                modifier = Modifier.weight(1f, fill = true),
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.errorContainer,
                     contentColor = MaterialTheme.colorScheme.onErrorContainer
                 )
             ) {
-                Row(
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Default.Stop, contentDescription = "Stop")
-                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
-                    Text("Stop")
-                }
+                Icon(Icons.Default.Stop, contentDescription = "Stop", modifier = Modifier.size(18.dp))
+                androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(4.dp))
+                Text("Stop", maxLines = 1, fontSize = 13.sp)
             }
         }
     }

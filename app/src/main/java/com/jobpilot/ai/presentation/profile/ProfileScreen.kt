@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -304,14 +306,14 @@ fun SkillsEditor(
         }
         
         // Skills chips
-        Column(
+        LazyRow(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            skills.forEach { skill ->
+            items(skills) { skill ->
                 AssistChip(
                     onClick = { onRemove(skill) },
-                    label = { Text(text = skill, fontSize = 13.sp) },
+                    label = { Text(text = skill, fontSize = 13.sp, maxLines = 1) },
                     trailingIcon = {
                         Icon(Icons.Default.Close, contentDescription = "Remove", modifier = Modifier.size(16.dp))
                     },
@@ -483,18 +485,18 @@ fun SitesEditor(
 ) {
     val allSites = listOf("naukri", "indeed", "linkedin", "workday", "glassdoor", "foundit")
     
-    Column(
+    LazyRow(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        allSites.forEach { site ->
+        items(allSites) { site ->
             val enabled = site in sites
             FilterChip(
                 selected = enabled,
                 onClick = { 
                     if (enabled) onChange(sites.filter { it != site }) else onChange(sites + site) 
                 },
-                label = { Text(site.replaceFirstChar { it.uppercase() }, fontSize = 13.sp) },
+                label = { Text(site.replaceFirstChar { it.uppercase() }, fontSize = 13.sp, maxLines = 1) },
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                     selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer

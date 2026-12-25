@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
@@ -35,6 +37,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.outlined.Bookmark
@@ -89,6 +92,15 @@ fun JobsScreen(viewModel: JobsViewModel = viewModel()) {
                     titleContentColor = MaterialTheme.colorScheme.onSurface
                 ),
                 actions = {
+                    IconButton(onClick = {
+                        viewModel.searchJobs(
+                            listOf("Java", "Spring Boot", "Backend"),
+                            listOf("Chennai", "Bangalore", "Remote"),
+                            listOf("naukri", "indeed", "linkedin", "workday", "foundit")
+                        )
+                    }) {
+                        Icon(Icons.Default.Refresh, contentDescription = "Refresh Jobs")
+                    }
                     IconButton(onClick = { showFilters = !showFilters }) {
                         Icon(Icons.Default.FilterList, contentDescription = "Filters")
                     }
@@ -141,17 +153,60 @@ fun JobsScreen(viewModel: JobsViewModel = viewModel()) {
             if (isLoading) {
                 Box(
                     modifier = Modifier
-                        .fillMaxSize()
+                        .weight(1f)
+                        .fillMaxWidth()
                         .padding(16.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator()
                 }
+            } else if (jobs.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(32.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
+                            modifier = Modifier.size(48.dp)
+                        )
+                        Text(
+                            text = "No jobs loaded yet",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = "Tap below to fetch matching jobs for your profile.",
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Button(onClick = {
+                            viewModel.searchJobs(
+                                listOf("Java", "Spring Boot", "Backend"),
+                                listOf("Chennai", "Bangalore", "Remote"),
+                                listOf("naukri", "indeed", "linkedin", "workday", "foundit")
+                            )
+                        }) {
+                            Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                            androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
+                            Text("Find Matching Jobs")
+                        }
+                    }
+                }
             } else {
                 LazyColumn(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(16.dp),
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(jobs) { job ->
@@ -184,25 +239,28 @@ fun FilterChips(
         Column(
             modifier = Modifier.padding(16.dp)
         ) {
-            Row(
+            Text("Source", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(6.dp))
+            LazyRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text("Source:", fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                FilterChip(
-                    selected = selectedSource == null,
-                    onClick = { onSourceChange(null) },
-                    label = { Text("All") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                item {
+                    FilterChip(
+                        selected = selectedSource == null,
+                        onClick = { onSourceChange(null) },
+                        label = { Text("All", maxLines = 1) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
                     )
-                )
-                listOf("naukri", "indeed", "linkedin", "workday", "foundit").forEach { source ->
+                }
+                items(listOf("naukri", "indeed", "linkedin", "workday", "foundit")) { source ->
                     FilterChip(
                         selected = selectedSource == source,
                         onClick = { onSourceChange(source) },
-                        label = { Text(source.replaceFirstChar { it.uppercase() }) },
+                        label = { Text(source.replaceFirstChar { it.uppercase() }, maxLines = 1) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer

@@ -39,11 +39,64 @@ class ProfileViewModel(
         _isLoading.value = true
         viewModelScope.launch {
             getProfileUseCase().collect { profile ->
-                _profile.value = profile
-                _isLoading.value = false
+                if (profile == null) {
+                    val defaultProfile = createDefaultProfile()
+                    _profile.value = defaultProfile
+                    _isLoading.value = false
+                    updateProfileUseCase(defaultProfile)
+                } else {
+                    _profile.value = profile
+                    _isLoading.value = false
+                }
             }
         }
     }
+
+    private fun createDefaultProfile(): Profile = Profile(
+        fullName = "Imran Basha",
+        targetRole = "Java Backend / Full Stack Developer - Fresher",
+        preferredLocation = "Chennai, India",
+        openToRemote = true,
+        openToHybrid = true,
+        openToOnSite = true,
+        openToRelocate = true,
+        education = "B.Sc Computer Science, 2026",
+        training = "QSpiders Chennai, 6-8 months Software Developer Training",
+        experienceYears = 0,
+        relevantExperienceYears = 1,
+        availability = "Immediate Joiner, Full-time",
+        skills = listOf(
+            "Java", "Spring Boot", "Hibernate ORM", "JDBC", "REST APIs",
+            "Microservices", "SQL", "MySQL", "MongoDB", "Microsoft Azure",
+            "Docker", "Kubernetes", "Postman", "JUnit", "Git", "GitHub", "DSA"
+        ),
+        projects = listOf(
+            Project(
+                name = "ApprovIQ - Digital Leave Approval System",
+                description = "Spring Boot MVC application with role-based access control, 50+ Postman tests, 8 defects fixed",
+                technologies = listOf("Spring Boot", "MVC", "Postman", "JUnit"),
+                link = ""
+            )
+        ),
+        linkedinUrl = "https://linkedin.com/in/imranbasha021",
+        githubUrl = "https://github.com/Imranbasha31",
+        portfolioUrl = "https://imran-basha-dev-portfolio.vercel.app",
+        currentCtc = "1 LPA",
+        expectedCtc = "4 LPA",
+        noticePeriod = "Immediate",
+        workAuthorization = "Authorized to work in India, No sponsorship required",
+        resumePath = "",
+        resumeFileName = "",
+        answersBank = mapOf(
+            "why_this_company" to "I'm passionate about building scalable backend systems and your company's mission aligns with my career goals.",
+            "strength" to "Quick learner with strong problem-solving skills, expertise in Java/Spring Boot ecosystem, and hands-on experience with cloud technologies.",
+            "relocation" to "Open to relocation anywhere in India. Immediate joiner with no notice period.",
+            "notice_period" to "Immediate - currently available to join.",
+            "expected_salary" to "4 LPA, negotiable based on role and responsibilities.",
+            "availability" to "Available for immediate joining. Open to full-time, hybrid, or remote positions."
+        ),
+        agentSettings = AgentSettings()
+    )
 
     fun updatePersonalInfo(
         fullName: String,

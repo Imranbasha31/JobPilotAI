@@ -3,29 +3,30 @@ package com.jobpilot.ai
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Assignment
+import androidx.compose.material.icons.filled.Chat
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.SmartToy
+import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.jobpilot.ai.domain.model.Profile
 import com.jobpilot.ai.presentation.agentlive.AgentLiveScreen
@@ -87,14 +88,24 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             JobPilotAITheme {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
-                ) {
-                    val navController = rememberNavController()
-                    val currentRoute by remember { mutableStateOf("chat") }
+                val navController = rememberNavController()
+                val navBackStackEntry by navController.currentBackStackEntryAsState()
+                val currentRoute = navBackStackEntry?.destination?.route ?: "chat"
 
-                    NavHost(navController, startDestination = "chat") {
+                Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                    containerColor = MaterialTheme.colorScheme.background,
+                    bottomBar = {
+                        BottomNavigationBar(navController, currentRoute)
+                    }
+                ) { innerPadding ->
+                    NavHost(
+                        navController = navController,
+                        startDestination = "chat",
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                    ) {
                         composable("chat") {
                             ChatScreen(
                                 onNavigateToAgentLive = { navController.navigate("agent_live") },
@@ -114,8 +125,6 @@ class MainActivity : ComponentActivity() {
                             ProfileScreen(viewModel = profileViewModel)
                         }
                     }
-
-                    BottomNavigationBar(navController, currentRoute)
                 }
             }
         }
@@ -125,37 +134,50 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun BottomNavigationBar(navController: androidx.navigation.NavController, currentRoute: String) {
     val items = listOf(
-        NavigationItem("chat", "Chat"),
-        NavigationItem("agent_live", "Agent"),
-        NavigationItem("jobs", "Jobs"),
-        NavigationItem("tracker", "Tracker"),
-        NavigationItem("profile", "Profile")
+        NavigationItem("chat", "Chat", Icons.Default.Chat),
+        NavigationItem("agent_live", "Agent", Icons.Default.SmartToy),
+        NavigationItem("jobs", "Jobs", Icons.Default.Work),
+        NavigationItem("tracker", "Tracker", Icons.Default.Assignment),
+        NavigationItem("profile", "Profile", Icons.Default.Person)
     )
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
+    NavigationBar(
+        containerColor = MaterialTheme.colorScheme.surface,
+        tonalElevation = 8.dp
     ) {
         items.forEach { item ->
             val selected = currentRoute == item.route
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .clickable { navController.navigate(item.route) { popUpTo("chat") { inclusive = false }; launchSingleTop = true; restoreState = true } },
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = item.label,
-                    fontSize = 12.sp,
-                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            NavigationBarItem(
+                selected = selected,
+                onClick = {
+                    if (currentRoute != item.route) {
+                        navController.navigate(item.route) {
+                            popUpTo("chat") { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                },
+                icon = {
+                    Icon(
+                        imageVector = item.icon,
+                        contentDescription = item.label
+                    )
+                },
+                label = {
+                    Text(
+                        text = item.label,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                        maxLines = 1
+                    )
+                }
+            )
         }
     }
 }
 
 data class NavigationItem(
     val route: String,
-    val label: String
+    val label: String,
+    val icon: ImageVector
 )

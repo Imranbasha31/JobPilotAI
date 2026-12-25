@@ -41,7 +41,7 @@ class ProfileRepositoryImpl @Inject constructor(
 
     override suspend fun updateProfile(profile: Profile) {
         val entity = domainToEntity(profile)
-        profileDao.update(entity)
+        profileDao.insert(entity)
     }
 
     override suspend fun uploadResume(filePath: String, fileName: String): String {

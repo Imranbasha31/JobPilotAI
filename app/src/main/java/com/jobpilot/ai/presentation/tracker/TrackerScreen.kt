@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -89,20 +91,54 @@ fun TrackerScreen(viewModel: TrackerViewModel = viewModel()) {
             )
 
             // Applications List
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(applications) { app ->
-                    ApplicationCard(
-                        application = app,
-                        onClick = { viewModel.selectApplication(app) },
-                        onStatusChange = { newStatus ->
-                            viewModel.updateApplicationStatus(app, newStatus)
-                        }
-                    )
+            if (applications.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(32.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Send,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
+                            modifier = Modifier.size(48.dp)
+                        )
+                        Text(
+                            text = "No applications yet",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Applications you submit or auto-apply to will appear here.",
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(applications) { app ->
+                        ApplicationCard(
+                            application = app,
+                            onClick = { viewModel.selectApplication(app) },
+                            onStatusChange = { newStatus ->
+                                viewModel.updateApplicationStatus(app, newStatus)
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -185,28 +221,27 @@ fun StatusTabs(
     onStatusClick: (String) -> Unit,
     stats: ApplicationStats
 ) {
-    val needAttentionCount = stats.applicationsNeedingAttention ?: 0
     val tabs = listOf(
-        "ALL" to stats.total,
-        "APPLIED" to stats.applied,
-        "INTERVIEW" to stats.interview,
-        "REJECTED" to stats.rejected,
-        "PENDING" to stats.pending,
-        "NEED_ATTENTION" to needAttentionCount
+        Triple("ALL", "All", stats.total),
+        Triple("APPLIED", "Applied", stats.applied),
+        Triple("INTERVIEW", "Interview", stats.interview),
+        Triple("REJECTED", "Rejected", stats.rejected),
+        Triple("PENDING", "Pending", stats.pending),
+        Triple("NEED_ATTENTION", "Attention", stats.applicationsNeedingAttention)
     )
 
-    Row(
+    LazyRow(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(vertical = 8.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        tabs.forEach { (status, count) ->
+        items(tabs) { (status, label, count) ->
             val isSelected = selectedStatus == status
             FilterChip(
                 selected = isSelected,
                 onClick = { onStatusClick(status) },
-                modifier = Modifier.weight(1f, fill = false),
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                     selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -215,15 +250,20 @@ fun StatusTabs(
                 ),
                 label = {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(text = status, fontSize = 13.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal)
+                        Text(
+                            text = label,
+                            fontSize = 13.sp,
+                            maxLines = 1,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                        )
                         if (count > 0) {
                             Box(
                                 modifier = Modifier
                                     .background(
-                                        color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.3f) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
+                                        color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.25f) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f),
                                         shape = RoundedCornerShape(10.dp)
                                     )
                                     .padding(horizontal = 6.dp, vertical = 2.dp)

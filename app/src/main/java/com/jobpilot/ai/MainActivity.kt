@@ -37,24 +37,30 @@ import com.jobpilot.ai.R
 import com.jobpilot.ai.ui.theme.JobPilotAITheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import javax.inject.Named
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     @Inject
+    @Named("chat")
     lateinit var chatViewModelFactory: ViewModelProvider.Factory
 
     @Inject
+    @Named("agent_live")
     lateinit var agentLiveViewModelFactory: ViewModelProvider.Factory
 
     @Inject
+    @Named("jobs")
     lateinit var jobsViewModelFactory: ViewModelProvider.Factory
 
     @Inject
+    @Named("tracker")
     lateinit var trackerViewModelFactory: ViewModelProvider.Factory
 
     @Inject
+    @Named("profile")
     lateinit var profileViewModelFactory: ViewModelProvider.Factory
 
     private val chatViewModel: com.jobpilot.ai.presentation.chat.ChatViewModel by lazy {

@@ -2,12 +2,16 @@ package com.jobpilot.ai.repository
 
 import com.jobpilot.ai.data.local.dao.ApplicationDao
 import com.jobpilot.ai.data.local.entity.ApplicationEntity
+import com.jobpilot.ai.data.repository.ApplicationRepositoryImpl
 import com.jobpilot.ai.domain.model.Job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.TestCoroutineDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runBlockingTest
+import kotlinx.coroutines.test.setMain
 import org.junit.Assert.*
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.mockito.Mock
 import org.mockito.Mockito

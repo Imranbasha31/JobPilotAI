@@ -27,6 +27,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("debug")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -84,8 +85,6 @@ dependencies {
     // Hilt DI - use KAPT
     implementation("com.google.dagger:hilt-android:$hiltVersion")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
-    implementation("androidx.hilt:hilt-work:1.2.0")
-    implementation("androidx.lifecycle:lifecycle-service:$lifecycleVersion")
     kapt("com.google.dagger:hilt-compiler:$hiltVersion")
 
     // Hilt WorkManager Integration
@@ -123,8 +122,6 @@ dependencies {
     implementation("androidx.compose.material:material-icons-core")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.compose.material3:material3-window-size-class")
-    implementation("androidx.compose.material:material-icons-core")
-    implementation("androidx.compose.material:material-icons-extended")
     // Material Components for View-based themes (Material 3)
     implementation("com.google.android.material:material:$materialVersion")
     implementation("androidx.compose.runtime:runtime")

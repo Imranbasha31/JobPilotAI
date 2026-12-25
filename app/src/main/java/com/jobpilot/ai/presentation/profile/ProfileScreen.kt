@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,15 +18,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.weight
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -35,9 +35,11 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -148,7 +150,7 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
                         ProjectsEditor(
                             projects = profile.projects,
                             onAdd = { viewModel.addProject(it) },
-                            onRemove = { viewModel.removeProject(it) }
+                            onRemove = { viewModel.removeProject(it.name) }
                         )
                     }
 
@@ -183,7 +185,7 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
                                     horizontalArrangement = Arrangement.Center,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Icon(Icons.Filled.Add, contentDescription = "Add")
+                                    Icon(Icons.Default.Add, contentDescription = "Add")
                                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
                                     Text("Upload Resume (PDF)")
                                 }
@@ -253,11 +255,14 @@ fun EditableField(label: String, value: String, onChange: (String) -> Unit) {
 }
 
 @Composable
-fun CheckboxItem(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+fun CheckboxItem(
+    label: String,
+    checked: Boolean,
+    modifier: Modifier = Modifier,
+    onChange: (Boolean) -> Unit
+) {
     Row(
-        modifier = Modifier
-            .weight(1f, fill = false)
-            .padding(vertical = 8.dp),
+        modifier = modifier.padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         androidx.compose.material3.Checkbox(
@@ -299,26 +304,20 @@ fun SkillsEditor(
         }
         
         // Skills chips
-        LazyColumn(
+        Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(skills) { skill ->
-                FilterChip(
-                    selected = false,
+            skills.forEach { skill ->
+                AssistChip(
                     onClick = { onRemove(skill) },
-                    label = {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(text = skill, fontSize = 13.sp)
-                            Icon(Icons.Filled.Close, contentDescription = "Remove", modifier = Modifier.size(16.dp))
-                        }
+                    label = { Text(text = skill, fontSize = 13.sp) },
+                    trailingIcon = {
+                        Icon(Icons.Default.Close, contentDescription = "Remove", modifier = Modifier.size(16.dp))
                     },
-                    colors = FilterChipDefaults.filterChipColors(
+                    colors = AssistChipDefaults.assistChipColors(
                         containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        labelColor = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 )
             }
@@ -347,17 +346,17 @@ fun ProjectsEditor(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Filled.Add, contentDescription = "Add")
+                Icon(Icons.Default.Add, contentDescription = "Add")
                 androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
                 Text("Add Project")
             }
         }
         
-        LazyColumn(
+        Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(projects) { project ->
+            projects.forEach { project ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
@@ -433,8 +432,8 @@ fun AgentSettingsEditor(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            SliderItem("Daily Limit", dailyLimit, 10..100) { dailyLimit = it; onChange(settings.copy(dailyLimit = it)) }
-            SliderItem("Max per Site", maxPerSite, 1..50) { maxPerSite = it; onChange(settings.copy(maxPerSite = it)) }
+            SliderItem("Daily Limit", dailyLimit, 10..100, Modifier.weight(1f)) { dailyLimit = it; onChange(settings.copy(dailyLimit = it)) }
+            SliderItem("Max per Site", maxPerSite, 1..50, Modifier.weight(1f)) { maxPerSite = it; onChange(settings.copy(maxPerSite = it)) }
         }
         
         SliderItem("Min Match Score", minMatchScore, 50..95) { minMatchScore = it; onChange(settings.copy(minMatchScore = it)) }
@@ -456,11 +455,15 @@ fun AgentSettingsEditor(
 }
 
 @Composable
-fun SliderItem(label: String, value: Int, range: IntRange, onChange: (Int) -> Unit) {
+fun SliderItem(
+    label: String,
+    value: Int,
+    range: IntRange,
+    modifier: Modifier = Modifier,
+    onChange: (Int) -> Unit
+) {
     Column(
-        modifier = Modifier
-            .weight(1f)
-            .padding(vertical = 8.dp)
+        modifier = modifier.padding(vertical = 8.dp)
     ) {
         Text(text = "$label: $value", fontSize = 14.sp)
         androidx.compose.material3.Slider(
@@ -480,21 +483,21 @@ fun SitesEditor(
 ) {
     val allSites = listOf("naukri", "indeed", "linkedin", "workday", "glassdoor", "foundit")
     
-    LazyColumn(
+    Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        items(allSites) { site ->
+        allSites.forEach { site ->
             val enabled = site in sites
             FilterChip(
                 selected = enabled,
                 onClick = { 
                     if (enabled) onChange(sites.filter { it != site }) else onChange(sites + site) 
                 },
-                label = { Text(site.capitalize(), fontSize = 13.sp) },
+                label = { Text(site.replaceFirstChar { it.uppercase() }, fontSize = 13.sp) },
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             )
         }

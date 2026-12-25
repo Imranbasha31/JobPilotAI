@@ -8,11 +8,13 @@ import androidx.work.NetworkType
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
+import androidx.hilt.work.HiltWorker
 import com.jobpilot.ai.domain.model.AutoApplyConfig
 import com.jobpilot.ai.domain.usecase.GetJobsUseCase
 import com.jobpilot.ai.domain.usecase.GetProfileUseCase
 import com.jobpilot.ai.domain.usecase.StartAutoApplyUseCase
-import javax.inject.Inject
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -26,9 +28,10 @@ import java.util.concurrent.TimeUnit
  *
  * Runs every 4 hours during daytime (configurable)
  */
-class AutoApplyWorker @Inject constructor(
-    context: Context,
-    params: WorkerParameters,
+@HiltWorker
+class AutoApplyWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted params: WorkerParameters,
     private val jobsUseCase: GetJobsUseCase,
     private val profileUseCases: GetProfileUseCase,
     private val startAutoApplyUseCase: StartAutoApplyUseCase

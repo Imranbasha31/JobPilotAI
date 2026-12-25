@@ -9,11 +9,14 @@ import com.jobpilot.ai.domain.model.AgentSettings
 import com.jobpilot.ai.domain.model.Project
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.TestCoroutineDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runBlockingTest
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.mockito.Mock
 import org.mockito.Mockito
@@ -109,7 +112,7 @@ class WorkdayEngineTest {
     @Test
     fun `test Workday password generation meets requirements`() {
         // Workday requires: 8+ chars, 1 upper, 1 number, 1 special
-        val password = com.jobpilot.ai.service.AntiDetectionUtil.generateWorkdayPassword("Imran")
+        val password = com.jobpilot.ai.util.AntiDetectionUtil.generateWorkdayPassword("Imran")
         
         assertTrue("Password length >= 8", password.length >= 8)
         assertTrue("Has uppercase", password.any { it.isUpperCase() })

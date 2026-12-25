@@ -19,9 +19,9 @@ import com.jobpilot.ai.domain.model.Job
 import com.jobpilot.ai.domain.model.Profile
 import com.jobpilot.ai.util.AgentController
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job as CoroutineJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import dagger.hilt.android.AndroidEntryPoint
@@ -219,10 +219,10 @@ class AgentForegroundService : LifecycleService() {
     }
 
     override fun onDestroy() {
-        scope.coroutineContext.cancel()
+        scope.cancel()
         wakeLock?.release()
         super.onDestroy()
     }
 
-    override fun onBind(intent: Intent): IBinder? = null
+    override fun onBind(intent: Intent?): IBinder? = null
 }

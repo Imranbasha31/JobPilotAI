@@ -2,7 +2,6 @@ package com.jobpilot.ai.presentation.chat
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,13 +12,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AttachFile
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -30,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -41,7 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.material.icons.Icons
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -93,7 +99,7 @@ fun ChatScreen(
                             androidx.compose.foundation.Canvas(modifier = Modifier.size(8.dp)) {
                                 drawCircle(
                                     color = Color.Green,
-                                    radius = 4f
+                                    radius = 4.dp.toPx()
                                 )
                             }
                         }
@@ -106,7 +112,7 @@ fun ChatScreen(
                 actions = {
                     IconButton(onClick = { onNavigateToAgentLive() }) {
                         Icon(
-                            imageVector = Icons.Filled.RemoveRedEye,
+                            imageVector = Icons.Default.Visibility,
                             contentDescription = "Watch Agent",
                             tint = MaterialTheme.colorScheme.primary
                         )
@@ -305,7 +311,7 @@ fun InputBar(
         ) {
             IconButton(onClick = onAttachClick) {
                 Icon(
-                    imageVector = Icons.Filled.AttachFile,
+                    imageVector = Icons.Default.AttachFile,
                     contentDescription = "Attach",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -322,8 +328,7 @@ fun InputBar(
                 keyboardActions = KeyboardActions(
                     onDone = { onSend(text) }
                 ),
-                colors = androidx.compose.material3.TextFieldDefaults.textFieldColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
+                colors = TextFieldDefaults.colors(
                     focusedContainerColor = MaterialTheme.colorScheme.surface,
                     unfocusedContainerColor = MaterialTheme.colorScheme.surface
                 )
@@ -331,7 +336,7 @@ fun InputBar(
             
             IconButton(onClick = onMicClick) {
                 Icon(
-                    imageVector = Icons.Filled.Mic,
+                    imageVector = Icons.Default.Mic,
                     contentDescription = "Voice",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -345,7 +350,7 @@ fun InputBar(
                 )
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Send,
+                    imageVector = Icons.Default.Send,
                     contentDescription = "Send",
                     tint = MaterialTheme.colorScheme.onPrimary
                 )

@@ -113,12 +113,16 @@ class JobsViewModel(
 
     fun toggleSaveJob(job: Job) {
         val newSavedState = !job.isSaved
-        viewModelScope.launch { saveJobUseCase(job.id, newSavedState) }
+        viewModelScope.launch {
+            saveJobUseCase(job.id, newSavedState)
+        }
     }
 
     fun applyToJob(job: Job) {
         val applicationId = "app_${System.currentTimeMillis()}"
-        viewModelScope.launch { applyToJobUseCase(job.id, applicationId, "APPLIED") }
+        viewModelScope.launch {
+            applyToJobUseCase(job.id, applicationId, "APPLIED")
+        }
     }
 
     suspend fun scoreJob(job: Job, profile: com.jobpilot.ai.domain.model.Profile): Int {

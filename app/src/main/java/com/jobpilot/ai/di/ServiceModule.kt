@@ -46,7 +46,7 @@ object ServiceModule {
     fun provideAgentController(
         agentWebViewManager: AgentWebViewManager,
         learnedDao: LearnedSelectorDao,
-        context: Context
+        @ApplicationContext context: Context
     ): AgentController {
         return AgentController(agentWebViewManager, learnedDao, context)
     }

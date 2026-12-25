@@ -2,7 +2,6 @@ package com.jobpilot.ai.service
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.net.Uri
@@ -22,6 +21,7 @@ import com.jobpilot.ai.data.local.dao.LearnedSelectorDao
 import com.jobpilot.ai.data.local.entity.LearnedSelectorEntity
 import com.jobpilot.ai.util.AntiDetectionUtil
 import kotlinx.coroutines.*
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -29,6 +29,8 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 /**
  * Self-Healing AgentWebViewManager with Anti-Detection
@@ -665,13 +667,6 @@ class AgentWebViewManager(
         delay(AntiDetectionUtil.getRandomDelay(500, 1500))
     }
 
-    private suspend fun scrollPage() {
-        val amount = AntiDetectionUtil.getRandomScrollAmount()
-        val direction = if (Math.random() > 0.5) 1 else -1
-        evalJs("window.scrollBy(0, ${amount * direction});")
-        delay(AntiDetectionUtil.getRandomDelay(500, 1500))
-    }
-
     private suspend fun simulateTypo(originalValue: String) {
         if (originalValue.length < 3) return
         
@@ -824,11 +819,12 @@ class AgentWebViewManager(
         }
     }
     
-    suspend fun enqueueAction(actionJson: JSONObject): Boolean =
-        suspendCancellableCoroutine { cont ->
-            val sent = actionQueue.trySend(ActionTask(actionJson, cont))
-            if (!sent) cont.resume(false)
+    suspend fun enqueueAction(actionJson: JSONObject): Boolean = suspendCancellableCoroutine { cont ->
+        val sent = actionQueue.trySend(ActionTask(actionJson, cont))
+        if (!sent.isSuccess && cont.isActive) {
+            cont.resume(false)
         }
+    }
 
     // ========================================================================
     // JS EVALUATION HELPER

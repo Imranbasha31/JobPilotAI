@@ -11,15 +11,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -27,8 +26,17 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.HourglassEmpty
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material.icons.filled.Send
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -113,35 +121,43 @@ fun StatsRow(stats: ApplicationStats) {
             title = "Applied",
             count = stats.applied,
             color = Color(0xFF3B82F6),
-            icon = Icons.Filled.Send
+            icon = Icons.Default.Send,
+            modifier = Modifier.weight(1f)
         )
         StatCard(
             title = "Interview",
             count = stats.interview,
             color = Color(0xFF8B5CF6),
-            icon = Icons.Filled.Event
+            icon = Icons.Default.Event,
+            modifier = Modifier.weight(1f)
         )
         StatCard(
             title = "Rejected",
             count = stats.rejected,
             color = Color.Red,
-            icon = Icons.Filled.Close
+            icon = Icons.Default.Close,
+            modifier = Modifier.weight(1f)
         )
         StatCard(
             title = "Pending",
             count = stats.pending,
             color = Color(0xFFF59E0B),
-            icon = Icons.Filled.HourglassEmpty
+            icon = Icons.Default.HourglassEmpty,
+            modifier = Modifier.weight(1f)
         )
     }
 }
 
 @Composable
-fun StatCard(title: String, count: Int, color: Color, icon: androidx.compose.ui.graphics.vector.ImageVector) {
+fun StatCard(
+    title: String,
+    count: Int,
+    color: Color,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    modifier: Modifier = Modifier
+) {
     Card(
-        modifier = Modifier
-            .weight(1f, fill = true)
-            .height(100.dp),
+        modifier = modifier.height(100.dp),
         shape = RoundedCornerShape(16.dp),
         colors = androidx.compose.material3.CardDefaults.cardColors(
             containerColor = color.copy(alpha = 0.15f),
@@ -191,6 +207,12 @@ fun StatusTabs(
                 selected = isSelected,
                 onClick = { onStatusClick(status) },
                 modifier = Modifier.weight(1f, fill = false),
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                ),
                 label = {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -210,13 +232,7 @@ fun StatusTabs(
                             }
                         }
                     }
-                },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                }
             )
         }
     }
@@ -228,7 +244,7 @@ fun ApplicationCard(
     onClick: () -> Unit,
     onStatusChange: (String) -> Unit
 ) {
-    val statusColor = application.statusColor
+    val statusColor = Color(application.statusColor)
 
     Card(
         modifier = Modifier
@@ -263,7 +279,7 @@ fun ApplicationCard(
                     modifier = Modifier
                         .padding(8.dp)
                         .background(
-                            color = Color(statusColor),
+                            color = statusColor,
                             shape = RoundedCornerShape(20.dp)
                         )
                         .padding(horizontal = 12.dp, vertical = 4.dp)
@@ -286,22 +302,22 @@ fun ApplicationCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 DetailItem(
-                    icon = Icons.Filled.LocationOn,
+                    icon = Icons.Default.LocationOn,
                     text = application.location
                 )
                 DetailItem(
-                    icon = Icons.Filled.CalendarToday,
+                    icon = Icons.Default.CalendarToday,
                     text = java.text.SimpleDateFormat("MMM dd, yyyy", java.util.Locale.getDefault()).format(java.util.Date(application.appliedDate))
                 )
                 if (application.matchScore > 0) {
                     DetailItem(
-                        icon = Icons.Filled.Psychology,
+                        icon = Icons.Default.Psychology,
                         text = "${application.matchScore}% match"
                     )
                 }
                 if (application.workdayJobId.isNotBlank()) {
                     DetailItem(
-                        icon = Icons.Filled.Badge,
+                        icon = Icons.Default.Badge,
                         text = "Workday: ${application.workdayJobId}"
                     )
                 }
@@ -323,7 +339,7 @@ fun ApplicationCard(
                             label = { Text(status, fontSize = 12.sp) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = statusColor,
-                                selectedContentColor = Color.White
+                                selectedLabelColor = Color.White
                             )
                         )
                     }

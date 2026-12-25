@@ -11,6 +11,8 @@ import kotlinx.coroutines.channels.Channel
 import org.json.JSONObject
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 /**
  * Site-specific application controller with anti-detection and self-healing
@@ -437,7 +439,9 @@ class AgentController(
         awaitFill("Confirm Password", workdayPassword, "workday")
 
         // Save password to answers bank for future
-        profile.answersBank["workday_password"] = workdayPassword
+        currentProfile = profile.copy(
+            answersBank = profile.answersBank + ("workday_password" to workdayPassword)
+        )
 
         // Step 5: Review and Submit
         if (!awaitClickAny(listOf("Review", "Submit", "Submit Application"), "workday")) {

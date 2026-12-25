@@ -150,7 +150,7 @@ class StartAutoApplyUseCase @Inject constructor(
                         }
 
                         // Delay between applications
-                        Thread.sleep(config.minMatchScore.toLong() * 10) // Using minMatchScore as proxy for delay config
+                        kotlinx.coroutines.delay(config.minMatchScore.toLong() * 10) // Using minMatchScore as proxy for delay config
                     }
                 }
 

@@ -24,6 +24,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Named
 import javax.inject.Singleton
 
 @Module
@@ -32,6 +33,7 @@ object ViewModelModule {
 
     @Provides
     @Singleton
+    @Named("chat")
     fun provideChatViewModelFactory(
         startAutoApplyUseCase: StartAutoApplyUseCase,
         getProfileUseCase: GetProfileUseCase
@@ -47,6 +49,7 @@ object ViewModelModule {
 
     @Provides
     @Singleton
+    @Named("agent_live")
     fun provideAgentLiveViewModelFactory(
         startAutoApplyUseCase: StartAutoApplyUseCase,
         getAgentLogsUseCase: GetAgentLogsUseCase,
@@ -64,6 +67,7 @@ object ViewModelModule {
 
     @Provides
     @Singleton
+    @Named("jobs")
     fun provideJobsViewModelFactory(
         searchJobsUseCase: SearchJobsUseCase,
         getJobsUseCase: GetJobsUseCase,
@@ -88,6 +92,7 @@ object ViewModelModule {
 
     @Provides
     @Singleton
+    @Named("tracker")
     fun provideTrackerViewModelFactory(
         getApplicationsUseCase: GetApplicationsUseCase,
         updateApplicationStatusUseCase: UpdateApplicationStatusUseCase,
@@ -108,6 +113,7 @@ object ViewModelModule {
 
     @Provides
     @Singleton
+    @Named("profile")
     fun provideProfileViewModelFactory(
         getProfileUseCase: GetProfileUseCase,
         updateProfileUseCase: com.jobpilot.ai.domain.usecase.UpdateProfileUseCase,

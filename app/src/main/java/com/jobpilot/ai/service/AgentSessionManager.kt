@@ -14,6 +14,7 @@ import com.jobpilot.ai.domain.model.InterventionType
 import com.jobpilot.ai.domain.model.Job
 import com.jobpilot.ai.domain.model.Profile
 import com.jobpilot.ai.domain.model.SixHourReport
+import com.jobpilot.ai.domain.prompt.AgentTrainingSpec
 import com.jobpilot.ai.domain.repository.AgentLogRepository
 import com.jobpilot.ai.domain.repository.ApplicationRepository
 import com.jobpilot.ai.domain.repository.JobRepository
@@ -145,11 +146,14 @@ class AgentSessionManager @Inject constructor(
                 jobRepository.refreshJobs(config.keywords, config.locations, config.enabledSources)
 
                 val allJobs = jobRepository.getAllJobs().first()
+                val discoveredCount = allJobs.size
                 val candidates = mutableListOf<Job>()
                 var skippedDuplicates = 0
+                var evaluatedCount = 0
 
                 for (job in allJobs) {
                     if (job.isApplied) continue
+                    evaluatedCount++
                     if (applicationRepository.isDuplicateApplication(job)) {
                         skippedDuplicates++
                         logEvent(sessionId, "SKIPPED_DUPLICATE", "Skipped duplicate: ${job.title} at ${job.company}", "WARNING", job.id, job.sourceUrl)
@@ -165,7 +169,7 @@ class AgentSessionManager @Inject constructor(
 
                 val queue = candidates.take(targetCount)
                 if (queue.isEmpty()) {
-                    val report = buildSixHourReport(sessionId, emptyList(), 0, skippedDuplicates, targetCount)
+                    val report = buildSixHourReport(sessionId, emptyList(), discoveredCount, evaluatedCount, 0, 0, 0, skippedDuplicates, targetCount)
                     updateState {
                         it.copy(
                             phase = AgentPhase.COMPLETED,
@@ -191,6 +195,7 @@ class AgentSessionManager @Inject constructor(
 
                 val appliedJobs = mutableListOf<Job>()
                 var applied = 0
+                var unverified = 0
                 var failed = 0
 
                 for ((index, job) in queue.withIndex()) {
@@ -258,7 +263,13 @@ class AgentSessionManager @Inject constructor(
                     webViewManager.executeAction(JSONObject().put("action", "fill").put("selector", "Expected CTC").put("value", profile.expectedCtc).put("site", job.source))
                     webViewManager.executeAction(JSONObject().put("action", "fill").put("selector", "Notice period").put("value", profile.noticePeriod).put("site", job.source))
 
-                    // Record application in database
+                    // Verify submission evidence on resulting page (Observe -> Verify -> Learn)
+                    updateState { it.copy(currentAction = "Verifying submission evidence…") }
+                    val postPage = AgentTrainingSpec.sanitizeUntrustedContent(webViewManager.getCleanPageForAI())
+                    val hasConfirmation = listOf("submitted", "thank you", "application received", "confirmation", "applied")
+                        .any { postPage.lowercase().contains(it) }
+
+                    val finalStatus = if (hasConfirmation) "APPLIED" else "UNVERIFIED"
                     val appId = com.jobpilot.ai.data.local.entity.ApplicationEntity.createId()
                     val application = Application(
                         id = appId,
@@ -271,7 +282,7 @@ class AgentSessionManager @Inject constructor(
                         source = job.source,
                         sourceUrl = job.sourceUrl,
                         sourceJobId = job.sourceJobId,
-                        status = "APPLIED",
+                        status = finalStatus,
                         appliedDate = System.currentTimeMillis(),
                         interviewDate = 0L,
                         interviewDetails = "",
@@ -279,16 +290,21 @@ class AgentSessionManager @Inject constructor(
                         coverLetterUsed = coverLetter,
                         matchScore = job.matchScore,
                         workdayJobId = if (job.source.equals("workday", true)) job.sourceJobId else "",
-                        notes = "Submitted via JobPilot AI Agent",
+                        notes = if (hasConfirmation) "Confirmed via JobPilot AI Agent" else "UNVERIFIED: No confirmation evidence observed on page",
                         lastUpdated = System.currentTimeMillis()
                     )
                     applicationRepository.saveApplication(application)
-                    jobRepository.updateJobApplicationStatus(job.id, true, appId, "APPLIED")
+                    jobRepository.updateJobApplicationStatus(job.id, hasConfirmation, appId, finalStatus)
 
-                    applied++
-                    appliedJobs.add(job)
-                    val summary = summarizeAction(job, applied, queue.size)
-                    logEvent(sessionId, "APPLY_SUCCESS", "Applied to ${job.title} at ${job.company}", "SUCCESS", job.id, job.sourceUrl)
+                    if (hasConfirmation) {
+                        applied++
+                        appliedJobs.add(job)
+                        logEvent(sessionId, "APPLY_CONFIRMED", "Confirmed application: ${job.title} at ${job.company}", "SUCCESS", job.id, job.sourceUrl)
+                    } else {
+                        unverified++
+                        logEvent(sessionId, "APPLY_UNVERIFIED", "No confirmation evidence for ${job.title} at ${job.company}; marked UNVERIFIED", "WARNING", job.id, job.sourceUrl)
+                    }
+                    val summary = summarizeAction(job, applied, queue.size, hasConfirmation)
 
                     updateState {
                         it.copy(
@@ -302,7 +318,7 @@ class AgentSessionManager @Inject constructor(
                     delay(AntiDetectionUtil.getRandomDelay(1500, 3000))
                 }
 
-                val report = buildSixHourReport(sessionId, appliedJobs, failed, skippedDuplicates, targetCount)
+                val report = buildSixHourReport(sessionId, appliedJobs, discoveredCount, evaluatedCount, candidates.size, unverified, failed, skippedDuplicates, targetCount)
                 logEvent(sessionId, "REPORT_GENERATED", report.summaryText, "SUCCESS")
 
                 updateState {
@@ -470,7 +486,7 @@ class AgentSessionManager @Inject constructor(
             Education: ${profile.education}. Availability: ${profile.availability}.
         """.trimIndent()
         val ai = aiProviderRepository.generateWithFallback(
-            systemPrompt = "You write concise, tailored job cover letters.",
+            systemPrompt = AgentTrainingSpec.MASTER_SYSTEM_PROMPT,
             userPrompt = prompt,
             temperature = 0.4f,
             maxTokens = 180
@@ -481,19 +497,24 @@ class AgentSessionManager @Inject constructor(
             )
     }
 
-    private suspend fun summarizeAction(job: Job, applied: Int, total: Int): String {
+    private suspend fun summarizeAction(job: Job, applied: Int, total: Int, confirmed: Boolean): String {
+        val outcome = if (confirmed) "confirmed" else "marked UNVERIFIED (no confirmation page)"
         val ai = aiProviderRepository.generateWithFallback(
-            systemPrompt = "Summarize the job application step in one short sentence (max 18 words).",
-            userPrompt = "Applied to ${job.title} at ${job.company} (${job.matchScore}% match). Progress: $applied/$total.",
+            systemPrompt = AgentTrainingSpec.MASTER_SYSTEM_PROMPT,
+            userPrompt = "Summarize in one short sentence (max 18 words): ${job.title} at ${job.company} (${job.matchScore}% match) was $outcome. Confirmed so far: $applied/$total.",
             temperature = 0.2f,
             maxTokens = 40
         )
-        return ai.getOrNull()?.content ?: "Submitted application for ${job.title} at ${job.company} (${job.matchScore}% match)."
+        return ai.getOrNull()?.content ?: "${job.title} at ${job.company} (${job.matchScore}% match) $outcome."
     }
 
     private fun buildSixHourReport(
         sessionId: String,
         appliedJobs: List<Job>,
+        discoveredCount: Int,
+        evaluatedCount: Int,
+        shortlistedCount: Int,
+        unverifiedCount: Int,
         failedCount: Int,
         skippedDuplicates: Int,
         targetCount: Int
@@ -519,14 +540,15 @@ class AgentSessionManager @Inject constructor(
 
         val summary = buildString {
             append("Job application report | ${fmt.format(Date(windowStart))} – ${fmt.format(Date(now))}\n")
-            append("${appliedJobs.size} confirmed applications (target: $targetCount)\n")
+            append("Discovered: $discoveredCount • Evaluated: $evaluatedCount • Shortlisted: $shortlistedCount\n")
+            append("Confirmed: ${appliedJobs.size} (target: $targetCount) • Unverified: $unverifiedCount • Failed: $failedCount\n")
+            append("Duplicate skips: $skippedDuplicates\n")
             if (breakdown.isNotEmpty()) {
                 breakdown.forEach { (role, count) -> append("• $role: $count\n") }
             }
             if (topMatches.isNotEmpty()) {
                 append("Top matches: ${topMatches.joinToString(", ")}\n")
             }
-            append("Skipped duplicates: $skippedDuplicates • Failed: $failedCount\n")
             append("Next report: ${fmt.format(Date(nextReportAt))}")
         }
 
@@ -535,7 +557,11 @@ class AgentSessionManager @Inject constructor(
             generatedAt = now,
             windowStart = windowStart,
             windowEnd = now,
+            discoveredCount = discoveredCount,
+            evaluatedCount = evaluatedCount,
+            shortlistedCount = shortlistedCount,
             confirmedApplications = appliedJobs.size,
+            unverifiedApplications = unverifiedCount,
             targetApplications = targetCount,
             failedApplications = failedCount,
             skippedDuplicates = skippedDuplicates,

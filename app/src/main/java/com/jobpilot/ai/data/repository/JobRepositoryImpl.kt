@@ -9,6 +9,7 @@ import com.jobpilot.ai.data.remote.model.RemoteJob
 import com.jobpilot.ai.data.repository.AiProviderRepository
 import com.jobpilot.ai.domain.model.Job
 import com.jobpilot.ai.domain.model.Profile
+import com.jobpilot.ai.domain.prompt.AgentTrainingSpec
 import com.jobpilot.ai.domain.repository.JobRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -153,54 +154,7 @@ class JobRepositoryImpl @Inject constructor(
     }
 
     private fun calculateBasicMatchScore(job: Job, profile: Profile): Int {
-        var score = 0
-        
-        // Skill match (40 points max)
-        val jobSkills = (job.requirements + " " + job.description).lowercase().split(" ").toSet()
-        val profileSkills = profile.skills.map { it.lowercase() }.toSet()
-        var matchingCount = 0
-        for (skill in jobSkills) {
-            if (profileSkills.contains(skill)) matchingCount++
-        }
-        val skillScore = (matchingCount.toDouble() / (if (jobSkills.size > 0) jobSkills.size else 1) * 40).toInt()
-        score += skillScore.coerceAtMost(40)
-        
-        // Location match (20 points max)
-        val locationMatch = when {
-            job.workMode.uppercase() == "REMOTE" && profile.openToRemote -> 20
-            job.workMode.uppercase() == "HYBRID" && profile.openToHybrid -> 20
-            job.workMode.uppercase() == "ON_SITE" && profile.openToOnSite -> 20
-            profile.openToRelocate && job.location.contains(profile.preferredLocation, ignoreCase = true) -> 20
-            job.location.contains(profile.preferredLocation, ignoreCase = true) -> 15
-            else -> 5
-        }
-        score += locationMatch
-        
-        // Experience match (20 points max)
-        val expMatch = when {
-            job.title.lowercase().contains("junior") || job.title.lowercase().contains("fresher") -> 20
-            job.title.lowercase().contains("senior") && profile.experienceYears >= 3 -> 20
-            job.title.lowercase().contains("lead") && profile.experienceYears >= 5 -> 20
-            else -> 15
-        }
-        score += expMatch
-        
-        // Salary match (10 points max)
-        val expectedLpa = profile.expectedCtc.replace("LPA", "").replace("L", "").trim().toDoubleOrNull() ?: 4.0
-        val jobMaxLpa = job.salaryMax / 100000.0
-        val salaryMatch = if (jobMaxLpa >= expectedLpa * 0.8) 10 else 5
-        score += salaryMatch
-        
-        // Work mode preference (10 points max)
-        val workModeMatch = when {
-            job.workMode.uppercase() == "REMOTE" && profile.openToRemote -> 10
-            job.workMode.uppercase() == "HYBRID" && profile.openToHybrid -> 10
-            job.workMode.uppercase() == "ON_SITE" && profile.openToOnSite -> 10
-            else -> 5
-        }
-        score += workModeMatch
-        
-        return score.coerceAtMost(100).coerceAtLeast(0)
+        return AgentTrainingSpec.computeWeightedScore(job, profile)
     }
 
     private fun entityToDomain(entity: JobEntity): Job {

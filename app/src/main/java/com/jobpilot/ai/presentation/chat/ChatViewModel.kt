@@ -6,6 +6,7 @@ import com.jobpilot.ai.data.repository.AiProviderRepository
 import com.jobpilot.ai.domain.model.AutoApplyConfig
 import com.jobpilot.ai.domain.model.ChatMessage
 import com.jobpilot.ai.domain.model.MessageType
+import com.jobpilot.ai.domain.prompt.AgentTrainingSpec
 import com.jobpilot.ai.domain.usecase.GetProfileUseCase
 import com.jobpilot.ai.service.AgentSessionManager
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -85,7 +86,7 @@ class ChatViewModel(
                 }
                 else -> {
                     val profile = getProfileUseCase.getOnce()
-                    val systemPrompt = "You are JobPilot AI, a concise career & job-application assistant for ${profile?.fullName ?: "the user"} (${profile?.targetRole ?: "Developer"})."
+                    val systemPrompt = "${AgentTrainingSpec.MASTER_SYSTEM_PROMPT}\n\nUser profile: ${profile?.fullName ?: "User"} (${profile?.targetRole ?: "Developer"}), skills: ${profile?.skills?.take(10)?.joinToString(", ").orEmpty()}."
                     val aiResult = aiProviderRepository.generateWithFallback(
                         systemPrompt = systemPrompt,
                         userPrompt = text,

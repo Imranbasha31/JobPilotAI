@@ -259,7 +259,7 @@ class AgentSessionManager @Inject constructor(
                     webViewManager.executeAction(JSONObject().put("action", "fill").put("selector", "Notice period").put("value", profile.noticePeriod).put("site", job.source))
 
                     // Record application in database
-                    val appId = Application.createId()
+                    val appId = com.jobpilot.ai.data.local.entity.ApplicationEntity.createId()
                     val application = Application(
                         id = appId,
                         jobId = job.id,

@@ -60,13 +60,6 @@
             android:exported="false"
             android:foregroundServiceType="mediaProjection" />
 
-        <!-- WorkManager for scheduled tasks -->
-        <provider
-            android:name="androidx.work.impl.WorkManagerInitializer"
-            android:authorities="${applicationId}.workmanager-init"
-            android:exported="false"
-            android:initOrder="100" />
-
         <!-- File Provider for sharing resume -->
         <provider
             android:name="androidx.core.content.FileProvider"

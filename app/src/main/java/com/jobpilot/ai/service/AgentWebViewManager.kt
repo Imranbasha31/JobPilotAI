@@ -435,22 +435,31 @@ class AgentWebViewManager(
     // ========================================================================
     
     suspend fun navigateTo(url: String): Boolean {
-        return suspendCancellableCoroutine { cont ->
-            webView.post {
-                webView.webViewClient = object : WebViewClient() {
-                    override fun onPageFinished(view: WebView?, url: String?) {
-                        super.onPageFinished(view, url)
-                        cont.resume(true)
+        return withTimeoutOrNull(25_000L) {
+            suspendCancellableCoroutine { cont ->
+                webView.post {
+                    webView.webViewClient = object : WebViewClient() {
+                        override fun onPageFinished(view: WebView?, finishedUrl: String?) {
+                            super.onPageFinished(view, finishedUrl)
+                            injectAntiDetectionScripts()
+                            if (cont.isActive) cont.resume(true)
+                        }
+
+                        override fun onReceivedError(
+                            view: WebView?,
+                            request: android.webkit.WebResourceRequest?,
+                            error: android.webkit.WebResourceError?
+                        ) {
+                            super.onReceivedError(view, request, error)
+                            if (request?.isForMainFrame == true && cont.isActive) {
+                                cont.resume(false)
+                            }
+                        }
                     }
-                    
-                    override fun onReceivedError(view: WebView?, request: android.webkit.WebResourceRequest?, error: android.webkit.WebResourceError?) {
-                        super.onReceivedError(view, request, error)
-                        cont.resume(false)
-                    }
+                    webView.loadUrl(url)
                 }
-                webView.loadUrl(url)
             }
-        }
+        } ?: false
     }
 
     // ========================================================================
@@ -616,20 +625,20 @@ class AgentWebViewManager(
     private suspend fun takeScreenshot(): Bitmap? = suspendCancellableCoroutine { cont ->
         if (!isScreenOn.get()) {
             onLog("📵 Screen off, skipping screenshot (low-memory mode)")
-            cont.resume(null)
+            if (cont.isActive) cont.resume(null)
             return@suspendCancellableCoroutine
         }
         
         if (isLowMemoryMode.value) {
             onLog("📵 Low memory mode, skipping screenshot")
-            cont.resume(null)
+            if (cont.isActive) cont.resume(null)
             return@suspendCancellableCoroutine
         }
         
         webView.post {
             try {
                 if (webView.width <= 0 || webView.height <= 0) {
-                    cont.resume(null)
+                    if (cont.isActive) cont.resume(null)
                     return@post
                 }
                 
@@ -637,10 +646,10 @@ class AgentWebViewManager(
                 val canvas = Canvas(bmp)
                 webView.draw(canvas)
                 screenshotCount.incrementAndGet()
-                cont.resume(bmp)
+                if (cont.isActive) cont.resume(bmp)
             } catch (e: Exception) {
                 onLog("Screenshot error: ${e.message}")
-                cont.resume(null)
+                if (cont.isActive) cont.resume(null)
             }
         }
     }
@@ -836,13 +845,15 @@ class AgentWebViewManager(
     // JS EVALUATION HELPER
     // ========================================================================
     
-    internal suspend fun evalJs(js: String): String = suspendCancellableCoroutine { cont ->
-        webView.post {
-            webView.evaluateJavascript(js) { result ->
-                cont.resume(result ?: "false")
+    internal suspend fun evalJs(js: String): String = withTimeoutOrNull(10_000L) {
+        suspendCancellableCoroutine { cont ->
+            webView.post {
+                webView.evaluateJavascript(js) { result ->
+                    if (cont.isActive) cont.resume(result ?: "false")
+                }
             }
         }
-    }
+    } ?: "false"
 
     // ========================================================================
     // WAKE LOCK MANAGEMENT

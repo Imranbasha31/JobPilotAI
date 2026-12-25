@@ -498,25 +498,50 @@ fun AgentWebView(
         shape = RoundedCornerShape(14.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        AndroidView(
-            modifier = Modifier.fillMaxSize(),
-            factory = { _ ->
-                val webView = webViewManager.webView
-                (webView.parent as? ViewGroup)?.removeView(webView)
-                webView.webViewClient = WebViewClient()
-                if (currentUrl.isNotBlank()) {
-                    webView.loadUrl(currentUrl)
-                }
-                webView
-            },
-            update = { webView ->
-                webView.isEnabled = true
-                webView.isFocusableInTouchMode = interactive
-                if (currentUrl.isNotBlank() && webView.url != currentUrl) {
-                    webView.loadUrl(currentUrl)
+        Column(modifier = Modifier.fillMaxSize()) {
+            // Live URL bar
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Public,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(15.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = currentUrl.ifBlank { "about:blank" },
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
-        )
+
+            AndroidView(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                factory = { _ ->
+                    val webView = webViewManager.webView
+                    (webView.parent as? ViewGroup)?.removeView(webView)
+                    webView
+                },
+                update = { webView ->
+                    webView.isEnabled = true
+                    webView.isFocusableInTouchMode = interactive
+                }
+            )
+        }
     }
 }
 

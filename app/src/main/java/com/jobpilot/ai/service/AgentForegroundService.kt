@@ -4,7 +4,6 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
-import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
@@ -14,19 +13,13 @@ import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.lifecycle.LifecycleService
+import androidx.lifecycle.lifecycleScope
 import com.jobpilot.ai.MainActivity
 import com.jobpilot.ai.R
-import com.jobpilot.ai.domain.model.AutoApplyConfig
-import com.jobpilot.ai.domain.model.Job
-import com.jobpilot.ai.domain.model.Profile
-import com.jobpilot.ai.util.AgentController
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job as CoroutineJob
-import kotlinx.coroutines.cancel
+import com.jobpilot.ai.domain.model.AgentPhase
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class AgentForegroundService : LifecycleService() {
@@ -41,20 +34,31 @@ class AgentForegroundService : LifecycleService() {
     }
 
     @Inject
-    lateinit var agentController: AgentController
+    lateinit var agentSessionManager: AgentSessionManager
 
     private var wakeLock: PowerManager.WakeLock? = null
     private var notificationManager: NotificationManager? = null
-    private var scope: CoroutineScope = CoroutineScope(Dispatchers.IO)
-    private var currentJob: CoroutineJob? = null
     private var appliedCount = 0
-    private var totalJobs = 0
+    private var totalJobs = 25
     private var currentStatus = "Initializing..."
 
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
         acquireWakeLock()
+
+        lifecycleScope.launch {
+            agentSessionManager.state.collect { state ->
+                appliedCount = state.appliedCount
+                totalJobs = state.totalTarget.coerceAtLeast(1)
+                currentStatus = state.currentAction.ifBlank { state.currentTask }.ifBlank { state.phase.name }
+                if (state.phase == AgentPhase.IDLE || state.phase == AgentPhase.COMPLETED) {
+                    stopSelf()
+                } else {
+                    updateNotification()
+                }
+            }
+        }
     }
 
     private fun createNotificationChannel() {
@@ -75,105 +79,26 @@ class AgentForegroundService : LifecycleService() {
     private fun acquireWakeLock() {
         val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
         wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "JobPilotAgent::WakeLock")
-        wakeLock?.acquire()
+        wakeLock?.acquire(60 * 60 * 1000L) // 1 hour max safety timeout
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        intent?.let {
-            when (it.action) {
-                ACTION_START -> startDefaultAutoApply()
-                ACTION_STOP -> stopAutoApply()
-                ACTION_PAUSE -> pauseAutoApply()
-                ACTION_RESUME -> resumeAutoApply()
+        super.onStartCommand(intent, flags, startId)
+        updateNotification()
+        when (intent?.action) {
+            ACTION_START -> {
+                if (agentSessionManager.state.value.phase == AgentPhase.IDLE) {
+                    agentSessionManager.startSession()
+                }
             }
+            ACTION_STOP -> {
+                agentSessionManager.stopSession()
+                stopSelf()
+            }
+            ACTION_PAUSE -> agentSessionManager.pauseSession()
+            ACTION_RESUME -> agentSessionManager.resumeSession()
         }
         return START_STICKY
-    }
-
-    private fun startDefaultAutoApply() {
-        totalJobs = 5 // Default limit for background runs
-        appliedCount = 0
-        currentStatus = "Starting..."
-
-        updateNotification()
-
-        currentJob = scope.launch(Dispatchers.IO) {
-            agentController.startAutoApply(
-                profile = com.jobpilot.ai.domain.model.Profile(
-                    fullName = "Imran Basha",
-                    targetRole = "Java Backend Developer",
-                    preferredLocation = "Chennai",
-                    openToRemote = true,
-                    openToHybrid = true,
-                    openToOnSite = true,
-                    openToRelocate = false,
-                    education = "Bachelor of Technology",
-                    training = "Java, Spring Boot, Microservices",
-                    experienceYears = 3,
-                    relevantExperienceYears = 3,
-                    availability = "Immediate",
-                    skills = listOf("Java", "Spring Boot", "Microservices", "REST API", "SQL", "Git"),
-                    projects = emptyList(),
-                    linkedinUrl = "",
-                    githubUrl = "",
-                    portfolioUrl = "",
-                    currentCtc = "8 LPA",
-                    expectedCtc = "12 LPA",
-                    noticePeriod = "30 days",
-                    workAuthorization = "Indian Citizen",
-                    resumePath = "",
-                    resumeFileName = "",
-                    answersBank = mutableMapOf(),
-                    agentSettings = com.jobpilot.ai.domain.model.AgentSettings(
-                        dailyLimit = 30,
-                        maxPerSite = 10,
-                        minMatchScore = 70,
-                        autoMode = true,
-                        askMeMode = false,
-                        enabledSites = listOf("naukri", "indeed", "linkedin", "workday", "glassdoor", "foundit"),
-                        headlessMode = true,
-                        delayBetweenApplications = 5000,
-                        maxRetries = 3
-                    )
-                ),
-                jobs = emptyList(), // Will be populated from database/remote
-                maxApplications = 5,
-                scope = scope,
-                onProgress = { current, total, jobName ->
-                    appliedCount = current
-                    currentStatus = "Applying to $jobName ($current/$total)"
-                    updateNotification()
-                },
-                onLog = { action, details, status ->
-                    // Log to database via repository
-                },
-                onComplete = { success, message ->
-                    currentStatus = if (success) "Completed: $message" else "Failed: $message"
-                    updateNotification()
-                    stopSelf()
-                }
-            )
-        }
-    }
-
-    private fun stopAutoApply() {
-        agentController.stop()
-        currentJob?.cancel()
-        currentStatus = "Stopped"
-        updateNotification()
-        stopSelf()
-    }
-
-    private fun pauseAutoApply() {
-        agentController.pause()
-        currentStatus = "Paused"
-        updateNotification()
-    }
-
-    private fun resumeAutoApply() {
-        agentController.resume()
-        currentStatus = "Resuming..."
-        updateNotification()
     }
 
     private fun updateNotification() {
@@ -218,7 +143,7 @@ class AgentForegroundService : LifecycleService() {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher)
             .setContentTitle(getString(R.string.notification_channel_agent))
-            .setContentText(getString(R.string.notification_agent_text, appliedCount, totalJobs - appliedCount))
+            .setContentText(currentStatus)
             .setContentIntent(pendingIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -230,8 +155,9 @@ class AgentForegroundService : LifecycleService() {
     }
 
     override fun onDestroy() {
-        scope.cancel()
-        wakeLock?.release()
+        if (wakeLock?.isHeld == true) {
+            wakeLock?.release()
+        }
         super.onDestroy()
     }
 
